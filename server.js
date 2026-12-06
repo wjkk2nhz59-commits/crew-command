@@ -166,6 +166,18 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/outreach/status' && req.method === 'GET') {
     return sendJson(res, 200, outreach.getStatus(state, url.searchParams.get('date') || undefined));
   }
+  // GHL contact-ID sync — pages the location's GoHighLevel contacts and
+  // stamps ghlContactId onto platform prospects matched by normalized
+  // phone (qualified first), so the ghlVoice channel has a contact to
+  // enroll. The stamp is the only field written. Refuses with a clear
+  // error when the GHL env (GHL_API_TOKEN / GHL_LOCATION_ID) is unset.
+  // Body: none. Returns {contactsRead, matched, unmatched, duplicates}.
+  if (p === '/api/outreach/ghl-sync' && req.method === 'POST') {
+    const result = await outreach.syncGhlContactIds(state);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 200, result);
+  }
   if (p === '/api/outreach/optout' && req.method === 'POST') {
     const b = await readBody(req);
     const prospect = state.prospects.find((x) => x.id === (b.id || b.prospectId));
