@@ -7,8 +7,18 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const DATA_FILE = path.join(__dirname, 'data', 'state.json');
+// CREW_DATA_FILE lets local tests run against a throwaway state file so
+// testing never touches the production state. Default is unchanged.
+const DATA_FILE = process.env.CREW_DATA_FILE || path.join(__dirname, 'data', 'state.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+
+const prospector = require('./agents/prospector');
+const qualifier = require('./agents/qualifier');
+const outreach = require('./agents/outreach');
+const demo = require('./agents/demo');
+const closing = require('./agents/closing');
+const activation = require('./agents/activation');
+const followup = require('./agents/followup');
 
 const AGENTS = [
   { id: 'prospector', order: 1, name: 'Prospector', job: 'Build the list of trade companies in the territory.', inputs: ['Trade', 'Territory'], outputs: ['Company list: owner, phone, published email, reviews, website'], channels: ['Web / public records'] },
@@ -51,6 +61,9 @@ function advance(prospect, note) {
 
 function sendJson(res, code, obj) { const body = JSON.stringify(obj); res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(body); }
 function readBody(req) { return new Promise(r => { let b = ''; req.on('data', c => b += c); req.on('end', () => { try { r(JSON.parse(b || '{}')); } catch { r({}); } }); }); }
+function readRawBody(req) { return new Promise(r => { let b = ''; req.on('data', c => b += c); req.on('end', () => r(b)); }); }
+let idCounter = 0;
+function makeId() { idCounter += 1; return 'p' + Date.now() + '-' + idCounter; }
 
 const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
@@ -65,9 +78,299 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/prospects' && req.method === 'POST') {
     const b = await readBody(req);
     if (!b.company) return sendJson(res, 400, { error: 'company is required' });
-    const prospect = { id: 'p' + Date.now(), company: String(b.company), trade: b.trade || '', city: b.city || '', owner: b.owner || '', phone: b.phone || '', email: b.email || '', stage: 'prospector', fit: null, log: [{ at: new Date().toISOString(), agent: 'prospector', note: 'Added to pipeline.' }] };
+    // `source` tags where the lead came from (e.g. 'door' = the public front
+    // door page at /door). Absent source keeps the original behavior.
+    const source = b.source ? String(b.source) : '';
+    const prospect = { id: 'p' + Date.now(), company: String(b.company), trade: b.trade || '', city: b.city || '', owner: b.owner || '', phone: b.phone || '', email: b.email || '', website: b.website || '', reviews: b.reviews || { count: null, rating: null }, flags: [], source, stage: 'prospector', fit: null, qualification: null, log: [{ at: new Date().toISOString(), agent: 'prospector', note: source ? `Added to pipeline via ${source}.` : 'Added to pipeline.' }] };
     state.prospects.push(prospect); saveState(state);
     return sendJson(res, 201, prospect);
+  }
+
+  // --- Station 1: Prospector import -------------------------------------
+  // Body: {trade, territory, records:[...]} | {trade, territory, csv:"..."}
+  //       | a raw JSON array | a raw text/csv body.
+  if (p === '/api/prospector/import' && req.method === 'POST') {
+    let payload;
+    if ((req.headers['content-type'] || '').includes('text/csv')) payload = await readRawBody(req);
+    else payload = await readBody(req);
+    const result = prospector.importRecords(state, payload, makeId);
+    saveState(state);
+    return sendJson(res, 201, {
+      received: result.received,
+      imported: result.imported.length,
+      skipped: result.skipped,
+      records: result.imported,
+    });
+  }
+
+  // --- Station 2: Qualifier ---------------------------------------------
+  if (p === '/api/qualifier/rules' && req.method === 'GET') {
+    return sendJson(res, 200, { rules: qualifier.DEFAULT_RULES });
+  }
+  // Body: {trade, territory, rules:{...overrides}, recheck:false}
+  if (p === '/api/qualifier/run' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = qualifier.runQualifier(state, {
+      trade: b.trade || '',
+      territory: b.territory || '',
+      rules: b.rules,
+      recheck: !!b.recheck,
+    }, (prospect, note) => advance(prospect, note));
+    saveState(state);
+    return sendJson(res, 200, result);
+  }
+
+  // --- Station 3: Outreach (DRY-RUN ONLY — nothing is ever sent) ---------
+  if (p === '/api/outreach/templates' && req.method === 'GET') {
+    return sendJson(res, 200, { templates: outreach.listTemplates(state) });
+  }
+  if (p === '/api/outreach/templates' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = outreach.upsertTemplate(state, b);
+    if (result.error) return sendJson(res, 400, { error: result.error });
+    saveState(state);
+    return sendJson(res, result.created ? 201 : 200, { template: result.template });
+  }
+  const tplApprove = p.match(/^\/api\/outreach\/templates\/([^/]+)\/approve$/);
+  if (tplApprove && req.method === 'POST') {
+    const template = outreach.approveTemplate(state, decodeURIComponent(tplApprove[1]));
+    if (!template) return sendJson(res, 404, { error: 'template not found' });
+    saveState(state);
+    return sendJson(res, 200, { template });
+  }
+  const tplGet = p.match(/^\/api\/outreach\/templates\/([^/]+)$/);
+  if (tplGet && req.method === 'GET') {
+    const template = outreach.findTemplate(state, decodeURIComponent(tplGet[1]));
+    if (!template) return sendJson(res, 404, { error: 'template not found' });
+    return sendJson(res, 200, { template });
+  }
+  // Body: {dryRun:true (default), throughDay:n, date:'YYYY-MM-DD'}
+  // A non-dry-run request is refused: there is no live send path in this build.
+  if (p === '/api/outreach/run' && req.method === 'POST') {
+    const b = await readBody(req);
+    if (b.dryRun === false) return sendJson(res, 400, { error: 'LIVE_SENDS_DISABLED', message: 'Station 3 is dry-run only. Nothing is sent to anyone.' });
+    const result = outreach.runOutreach(state, {
+      dryRun: true,
+      throughDay: typeof b.throughDay === 'number' ? b.throughDay : undefined,
+      date: b.date || undefined,
+    }, (prospect, note) => advance(prospect, note));
+    if (result.error) return sendJson(res, 400, result);
+    saveState(state);
+    return sendJson(res, 200, result);
+  }
+  if (p === '/api/outreach/log' && req.method === 'GET') {
+    const o = outreach.ensureOutreachState(state);
+    return sendJson(res, 200, { entries: o.log, count: o.log.length });
+  }
+  if (p === '/api/outreach/status' && req.method === 'GET') {
+    return sendJson(res, 200, outreach.getStatus(state, url.searchParams.get('date') || undefined));
+  }
+  if (p === '/api/outreach/optout' && req.method === 'POST') {
+    const b = await readBody(req);
+    const prospect = state.prospects.find((x) => x.id === (b.id || b.prospectId));
+    if (!prospect) return sendJson(res, 404, { error: 'prospect not found' });
+    outreach.markOptOut(state, prospect, b.reason);
+    saveState(state);
+    return sendJson(res, 200, { prospect });
+  }
+
+  // --- Station 4: Demo Agent / Setter (records + generates; sends NOTHING)
+  // Response intake: an inbound response (any channel) for a prospect in the
+  // outreach stage. Recorded, never auto-answered. Moves outreach -> demo.
+  if (p === '/api/demo/response' && req.method === 'POST') {
+    const b = await readBody(req);
+    const prospect = state.prospects.find((x) => x.id === (b.prospectId || b.id));
+    if (!prospect) return sendJson(res, 404, { error: 'PROSPECT_NOT_FOUND' });
+    const result = demo.recordResponse(state, prospect, b, (pr, note) => advance(pr, note));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 201, { response: result.response, prospect: result.prospect });
+  }
+  if (p === '/api/demo/status' && req.method === 'GET') {
+    return sendJson(res, 200, demo.getStatus(state));
+  }
+  if (p === '/api/demo/queue' && req.method === 'GET') {
+    return sendJson(res, 200, { queue: demo.setterQueue(state) });
+  }
+  if (p === '/api/demo/bookings' && req.method === 'GET') {
+    return sendJson(res, 200, { bookings: demo.listBookings(state) });
+  }
+  if (p === '/api/demo/availability' && req.method === 'GET') {
+    return sendJson(res, 200, { availability: demo.listAvailability(state) });
+  }
+  if (p === '/api/demo/availability' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = demo.setAvailability(state, b.slots);
+    if (result.error) return sendJson(res, 400, result);
+    saveState(state);
+    return sendJson(res, 200, result);
+  }
+  // Book the closing conversation. Body: {prospectId, slotId} | {prospectId, slot}
+  if (p === '/api/demo/book' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = demo.bookClosing(state, b, (pr, note) => advance(pr, note));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 201, { booking: result.booking, prospect: result.prospect });
+  }
+  // Setter nudges — queued through Station 3's template gate + global log.
+  // Body: {dryRun:true (default), throughDay:n, date:'YYYY-MM-DD'}
+  if (p === '/api/demo/nudges' && req.method === 'POST') {
+    const b = await readBody(req);
+    if (b.dryRun === false) return sendJson(res, 400, { error: 'LIVE_SENDS_DISABLED', message: 'Station 4 setter nudges are dry-run only. Nothing is sent to anyone.' });
+    const result = demo.queueSetterNudges(state, { dryRun: true, throughDay: typeof b.throughDay === 'number' ? b.throughDay : undefined, date: b.date || undefined });
+    if (result.error) return sendJson(res, 400, result);
+    saveState(state);
+    return sendJson(res, 200, result);
+  }
+  const demoViewed = p.match(/^\/api\/demo\/([^/]+)\/viewed$/);
+  if (demoViewed && req.method === 'POST') {
+    const b = await readBody(req);
+    const prospect = state.prospects.find((x) => x.id === decodeURIComponent(demoViewed[1]));
+    if (!prospect) return sendJson(res, 404, { error: 'PROSPECT_NOT_FOUND' });
+    const result = demo.recordView(state, prospect, b);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 201, { view: result.view, prospect: result.prospect });
+  }
+  const demoGet = p.match(/^\/api\/demo\/([^/]+)$/);
+  if (demoGet && req.method === 'GET') {
+    const prospect = state.prospects.find((x) => x.id === decodeURIComponent(demoGet[1]));
+    if (!prospect) return sendJson(res, 404, { error: 'PROSPECT_NOT_FOUND' });
+    return sendJson(res, 200, { demo: demo.buildDemoPayload(prospect) });
+  }
+
+  // --- Station 5: Closing Agent (engine + records; sends NOTHING) --------
+  // James does NOT close — this agent replaces him in the closing seat.
+  // Flat stamped price only, objections answered only from the APPROVED
+  // library (Station 3 template store / draft gate), agreement package is
+  // a generated payload logged on the record — nothing is transmitted.
+  if (p === '/api/closing/status' && req.method === 'GET') {
+    return sendJson(res, 200, closing.getStatus(state));
+  }
+  if (p === '/api/closing/pricing' && req.method === 'GET') {
+    return sendJson(res, 200, { lines: closing.presentedLines(), pricing: closing.PRICING });
+  }
+  if (p === '/api/closing/sessions' && req.method === 'GET') {
+    return sendJson(res, 200, { sessions: closing.listSessions(state) });
+  }
+  // Body: {prospectId} — opens a session for a BOOKED prospect at 'closer'.
+  if (p === '/api/closing/start' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = closing.startSession(state, b);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 201, { session: result.session, prospect: result.prospect });
+  }
+  // Body: {sessionId} | {prospectId} — presents the flat stamped offer once.
+  if (p === '/api/closing/present' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = closing.presentOffer(state, b);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 200, { session: result.session, prospect: result.prospect });
+  }
+  // Body: {sessionId|prospectId, objection} — library-only answers. An
+  // unapproved/out-of-library objection records OBJECTION_UNANSWERED and
+  // routes the prospect to NOT_YET (Follow-Up queue). Never improvised.
+  if (p === '/api/closing/objection' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = closing.handleObjection(state, b);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 200, { session: result.session, prospect: result.prospect, objection: result.objection, unanswered: result.unanswered });
+  }
+  // Body: {sessionId} | {prospectId} — generates the agreement payload
+  // (client details, flat price, ACH-only/posting/48-hour terms) and marks
+  // the session AGREEMENT_SENT. Payload is logged; nothing is transmitted.
+  if (p === '/api/closing/send-agreement' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = closing.sendAgreement(state, b);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 200, { session: result.session, prospect: result.prospect, agreement: result.agreement });
+  }
+  // Body: {sessionId|prospectId, outcome:'WON'|'LOST'|'NOT_YET', reason, retouchDays}
+  if (p === '/api/closing/outcome' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = closing.recordOutcome(state, b, (pr, note) => advance(pr, note));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 200, { session: result.session, prospect: result.prospect });
+  }
+
+  // --- Station 6: Activation Agent (engine + records; sends NOTHING) ----
+  // Takes ONLY a Station 5 WON handoff. The gate is James's stamped rule:
+  // no work begins until the ACH is verified POSTED — a CLAIMED record
+  // (client's word / screenshot) or a PENDING record unlocks NOTHING, and a
+  // POSTED record for the wrong amount is a PAYMENT_MISMATCH. Verification
+  // runs through a test-double adapter; there is no real bank access and
+  // no real payment details anywhere in this build.
+  if (p === '/api/activation/status' && req.method === 'GET') {
+    return sendJson(res, 200, activation.getStatus(state));
+  }
+  // Body: {prospectId, status:'POSTED'|'PENDING'|'CLAIMED', amount, reference, postedAt?}
+  // Every attempt is logged. Only POSTED + exact agreed amount unlocks.
+  if (p === '/api/activation/verify-payment' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = activation.verifyPayment(state, b);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 200, { verification: result.verification, gate: result.gate, prospect: result.prospect });
+  }
+  // Body: {prospectId, provisioner?} — gates in order: WON handoff ->
+  // payment VERIFIED -> provisioner available -> onboarding complete.
+  if (p === '/api/activation/provision' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = activation.provisionClient(state, b);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 201, { crewConfig: result.crewConfig, prospect: result.prospect, payment: result.payment });
+  }
+  const actOnboarding = p.match(/^\/api\/activation\/onboarding\/([^/]+)$/);
+  if (actOnboarding && req.method === 'POST') {
+    const b = await readBody(req);
+    const prospect = state.prospects.find((x) => x.id === decodeURIComponent(actOnboarding[1]));
+    if (!prospect) return sendJson(res, 404, { error: 'PROSPECT_NOT_FOUND' });
+    const result = activation.updateOnboarding(state, prospect, b);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 200, { onboarding: result.onboarding, prospect: result.prospect });
+  }
+  const actStatus = p.match(/^\/api\/activation\/status\/([^/]+)$/);
+  if (actStatus && req.method === 'GET') {
+    const prospect = state.prospects.find((x) => x.id === decodeURIComponent(actStatus[1]));
+    if (!prospect) return sendJson(res, 404, { error: 'PROSPECT_NOT_FOUND' });
+    return sendJson(res, 200, activation.getProspectStatus(state, prospect));
+  }
+
+  // --- Station 7: Follow-Up Agent (engine + records; sends NOTHING) ----
+  // Owns every prospect who didn't move: NO_RESPONSE (Station 3 sequence
+  // completed, no reply), VIEWED_NO_BOOK (Station 4 flag), NOT_YET (Station
+  // 5's stored re-touch date — never touched before it), NO_SHOW (booked
+  // closing call, session never started). Re-touches run on the CADENCE
+  // config through Station 3's template gate + global log + call cap —
+  // there is no second sender. Closing's permanent exits (LOST) get exactly
+  // ONE gracious exit touch and are then EXITED forever.
+  if (p === '/api/followup/queue' && req.method === 'GET') {
+    const { queue, exitPending } = followup.buildQueue(state, url.searchParams.get('date') || undefined);
+    saveState(state);
+    return sendJson(res, 200, { queue, exitPending });
+  }
+  if (p === '/api/followup/status' && req.method === 'GET') {
+    const status = followup.getStatus(state, url.searchParams.get('date') || undefined);
+    saveState(state);
+    return sendJson(res, 200, status);
+  }
+  // Body: {dryRun:true (default), date:'YYYY-MM-DD'}
+  // A non-dry-run request is refused: there is no live send path in this build.
+  if (p === '/api/followup/run' && req.method === 'POST') {
+    const b = await readBody(req);
+    if (b.dryRun === false) return sendJson(res, 400, { error: 'LIVE_SENDS_DISABLED', message: 'Station 7 is dry-run only. Nothing is sent to anyone.' });
+    const result = followup.runFollowup(state, { dryRun: true, date: b.date || undefined });
+    if (result.error) return sendJson(res, 400, result);
+    saveState(state);
+    return sendJson(res, 200, result);
   }
 
   const adv = p.match(/^\/api\/prospects\/([^/]+)\/advance$/);
@@ -77,6 +380,24 @@ const server = http.createServer(async (req, res) => {
     if (!prospect) return sendJson(res, 404, { error: 'not found' });
     advance(prospect, b.note); saveState(state);
     return sendJson(res, 200, prospect);
+  }
+
+  // Public front door page (public/door.html) — the owner's first screen:
+  // his own leak numbers, the value stack, and the interest form that lands
+  // in the Prospector pipeline via POST /api/prospects with source=door.
+  if (p === '/door' && req.method === 'GET') {
+    const doorFile = path.join(PUBLIC_DIR, 'door.html');
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    return fs.createReadStream(doorFile).pipe(res);
+  }
+
+  // A2P compliance pages (built 2026-12-06 for the GHL Trust Center campaign):
+  // public SMS opt-in form, privacy policy, terms — all carrying the legal
+  // business name and contact details the carrier checklist requires.
+  const compliancePages = { '/opt-in': 'opt-in.html', '/privacy-policy': 'privacy-policy.html', '/terms': 'terms.html' };
+  if (compliancePages[p] && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    return fs.createReadStream(path.join(PUBLIC_DIR, compliancePages[p])).pipe(res);
   }
 
   // Static files
