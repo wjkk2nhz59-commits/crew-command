@@ -5,11 +5,14 @@
 // demos, never closes, never sends an agreement.
 //
 // *** DRY-RUN ONLY ***
-// This build sends NOTHING to anyone. There are no Vapi API calls, no text
-// sends, and no email sends in this module — the channel adapters only BUILD
-// payloads, and the engine records what WOULD be sent, with the full payload,
-// to the global outreach log. LIVE_SENDS_ENABLED is hard-coded false and the
-// run endpoint refuses any non-dry-run request.
+// This build sends NOTHING to anyone. The sequence engine's channel
+// adapters only BUILD payloads, and the engine records what WOULD be sent,
+// with the full payload, to the global outreach log. LIVE_SENDS_ENABLED is
+// hard-coded false and the run endpoint refuses any non-dry-run request.
+// (2026-12-06: REAL live call adapters — Vapi + GHL Voice AI — now exist
+// below behind dispatchCall, plus outcome webhooks; dispatchCall refuses
+// before anything else while the gate is false, so still nothing can be
+// sent from this build. See "LIVE CALL CHANNELS".)
 //
 // DRAFT GATE (James's rule: nothing goes out without his approval of the
 // exact draft): every call script / text / email is a stored template with
@@ -74,11 +77,11 @@ const DEFAULT_TEMPLATES = [
     name: 'Cold call script v1',
     subject: null,
     body:
-      'OPENING: "Hi, is this {{owner}} with {{company}}? This is the SiteShift crew calling — ' +
-      'I work with {{trade}} companies in {{city}} on one specific problem: the calls that ring out when your crew is on a job. ' +
-      'Roughly a quarter to half of calls to local service companies never get answered (ESTIMATE), and most of those callers just dial the next company. ' +
-      'We built a crew of AI agents that answers every call, qualifies the job, and books it — and we made a short demo using {{company}}\'s own name and numbers so you can see it work. ' +
-      'All I\'m asking: let me send you that demo. If it\'s not for you, say the word and we\'re done — no follow-up calls. ' +
+      'OPENING: "Hi, is this {{owner}} over at {{company}}? Hey, this is the SiteShift crew. ' +
+      'So I work with {{trade}} companies around {{city}}, and it\'s really one thing we fix — the calls that just ring out while your crew\'s on a job. ' +
+      'Something like a quarter to half the calls local service companies get never get answered (ESTIMATE), and most of those folks don\'t leave a message — they just dial the next company. ' +
+      'So we built a crew of AI agents that answers every call, qualifies the job, and books it — and we actually made a quick demo with {{company}}\'s own name and numbers, so you can see how it works. ' +
+      'All I\'m asking is let me send you that demo. If it\'s not for you, just say the word and we\'re done — no follow-up calls, promise. ' +
       'IF ASKED IF YOU ARE AI: answer honestly — yes, an AI assistant, part of the same crew the demo shows. ' +
       'IF NO: thank them, end the call, mark a hard no — never call again."',
   },
@@ -89,7 +92,7 @@ const DEFAULT_TEMPLATES = [
     subject: null,
     body:
       'Hi {{owner}}, this is the SiteShift crew — just tried {{company}}. We help {{trade}} companies catch the calls that ring out on the job. ' +
-      'We made a 1-minute demo with {{company}}\'s own name/numbers showing the crew answering + booking. Want me to send it? Reply STOP to end.',
+      'We made a 1-minute demo with {{company}}\'s own name/numbers showing the crew answering and booking. Want me to send it? Reply STOP to end.',
   },
   {
     id: 'email-intro-v1',
@@ -118,9 +121,9 @@ const DEFAULT_TEMPLATES = [
     name: 'Follow-up call script v1',
     subject: null,
     body:
-      'OPENING: "Hi {{owner}}, SiteShift crew again — following up once on the {{company}} demo I mentioned. ' +
-      'It shows the crew answering a call in {{company}}\'s name and booking the job, on your own numbers. ' +
-      'Worth a look? If yes, I\'ll send it now. If no, this is the last call — I\'ll close the file. ' +
+      'OPENING: "Hey {{owner}}, it\'s the SiteShift crew again — just following up the once on that {{company}} demo I mentioned. ' +
+      'It\'s your own name, your own numbers — the crew picking up a call and booking the job. ' +
+      'Worth a quick look? If yeah, I\'ll send it right now. If not, no worries — this is the last call, I\'ll close the file. ' +
       'IF ASKED IF YOU ARE AI: answer honestly — yes, an AI assistant. IF NO: thank them, end the call, mark a hard no — never call again."',
   },
 ];
@@ -138,6 +141,11 @@ function ensureOutreachState(state) {
   if (!Array.isArray(state.outreach.templates)) state.outreach.templates = [];
   if (!Array.isArray(state.outreach.log)) state.outreach.log = [];
   if (typeof state.outreach.seq !== 'number') state.outreach.seq = 0;
+  // Live-channel bookkeeping (2026-12-06): per-day dispatch counters per
+  // call channel (the persistent Vapi 10/day cap counter) and the webhook
+  // event ledger that makes outcome webhooks idempotent on call id.
+  if (!state.outreach.channelUsage || typeof state.outreach.channelUsage !== 'object') state.outreach.channelUsage = {};
+  if (!Array.isArray(state.outreach.webhookEvents)) state.outreach.webhookEvents = [];
   // Seed any missing default templates (never overwrites an edited one).
   for (const t of DEFAULT_TEMPLATES) {
     if (!state.outreach.templates.some((x) => x.id === t.id)) {
@@ -204,13 +212,19 @@ function approveTemplate(state, id) {
 // ---------------------------------------------------------------------------
 // Rendering — {{placeholder}} substitution from the prospect record.
 // Unknown placeholders are left as-is so a bad template is visible, not silent.
-// ---------------------------------------------------------------------------
-
+//
+// FLAG A (fixed 2026-12-06, required before any first wave): the real lists
+// carry NO owner names (all 802 records have owner:"") but every record has
+// a company name. {{owner}} therefore falls back to the COMPANY name when
+// owner is blank, so no greeting on any channel (call, text, email — every
+// station renders through this one function) ever renders blank. A present
+// owner still wins.
 function renderTemplate(text, prospect) {
   if (!text) return '';
+  const ownerName = prospect.owner && String(prospect.owner).trim() ? prospect.owner : (prospect.company || '');
   const values = {
     company: prospect.company || '',
-    owner: prospect.owner || '',
+    owner: ownerName,
     trade: prospect.trade || '',
     city: prospect.city || '',
   };
@@ -286,6 +300,375 @@ const adapters = {
 };
 
 // ---------------------------------------------------------------------------
+// LIVE CALL CHANNELS (built 2026-12-06) — the REAL adapters behind the
+// dry-run payload builders above. Two call channels, routed by dispatchCall:
+//
+//   ghlVoice — DEFAULT (volume). Triggers the GoHighLevel Voice AI outbound
+//     workflow for the prospect's GHL contact via the GHL API v2
+//     (services.leadconnectorhq.com), using the SAME env pattern as the
+//     Station 6 provisioner: GHL_API_TOKEN + GHL_LOCATION_ID, plus
+//     GHL_OUTREACH_WORKFLOW_ID (the workflow that carries the Voice AI
+//     Outbound Call action for the "SiteShift Crew Caller" agent).
+//   vapi — Sarah's stack. POST https://api.vapi.ai/call/phone with the crew
+//     caller assistant, using ONLY VAPI_API_KEY + VAPI_ASSISTANT_ID +
+//     VAPI_PHONE_NUMBER_ID from the environment. The standing hard cap of
+//     10 outbound calls/day on Vapi-provided numbers is enforced here with
+//     a PERSISTENT per-day counter in state (outreach.channelUsage): a
+//     dispatch that would exceed it REFUSES with a clear reason — there is
+//     NO silent fallback to the other channel.
+//
+// *** THE GATE STILL RULES *** LIVE_SENDS_ENABLED is hard-coded false above
+// and dispatchCall refuses BEFORE it reads config, builds a payload, or
+// touches a transport. These adapters are real but UNREACHABLE while the
+// gate is false — flipping the gate is a separate, deliberate change.
+// Credentials are read LAZILY from the environment on every call and are
+// never hard-coded, logged, or stored in state. All HTTP goes through ONE
+// injectable transport per provider (setVapiTransport / setGhlVoiceTransport)
+// so tests run against fakes; the defaults use fetch.
+// ---------------------------------------------------------------------------
+
+const VAPI_BASE_URL = 'https://api.vapi.ai';
+const GHL_API_BASE_URL = 'https://services.leadconnectorhq.com';
+const GHL_API_VERSION_HEADER = '2021-07-28';
+
+// Routing default: GHL Voice AI carries the volume; Vapi is the capped,
+// quality-critical leg (James's split, 2026-12-06).
+const DEFAULT_CALL_CHANNEL = 'ghlVoice';
+
+function vapiConfig() {
+  const missing = [];
+  if (!process.env.VAPI_API_KEY) missing.push('VAPI_API_KEY');
+  if (!process.env.VAPI_ASSISTANT_ID) missing.push('VAPI_ASSISTANT_ID');
+  if (!process.env.VAPI_PHONE_NUMBER_ID) missing.push('VAPI_PHONE_NUMBER_ID');
+  return {
+    apiKey: process.env.VAPI_API_KEY || '',
+    assistantId: process.env.VAPI_ASSISTANT_ID || '',
+    phoneNumberId: process.env.VAPI_PHONE_NUMBER_ID || '',
+    baseUrl: (process.env.VAPI_API_BASE_URL || VAPI_BASE_URL).replace(/\/+$/, ''),
+    configured: missing.length === 0,
+    missing,
+  };
+}
+
+function ghlVoiceConfig() {
+  const missing = [];
+  if (!process.env.GHL_API_TOKEN) missing.push('GHL_API_TOKEN');
+  if (!process.env.GHL_LOCATION_ID) missing.push('GHL_LOCATION_ID');
+  if (!process.env.GHL_OUTREACH_WORKFLOW_ID) missing.push('GHL_OUTREACH_WORKFLOW_ID');
+  return {
+    token: process.env.GHL_API_TOKEN || '',
+    locationId: process.env.GHL_LOCATION_ID || '',
+    workflowId: process.env.GHL_OUTREACH_WORKFLOW_ID || '',
+    baseUrl: (process.env.GHL_API_BASE_URL || GHL_API_BASE_URL).replace(/\/+$/, ''),
+    configured: missing.length === 0,
+    missing,
+  };
+}
+
+let vapiTransportOverride = null;
+function setVapiTransport(fn) { vapiTransportOverride = typeof fn === 'function' ? fn : null; }
+let ghlVoiceTransportOverride = null;
+function setGhlVoiceTransport(fn) { ghlVoiceTransportOverride = typeof fn === 'function' ? fn : null; }
+
+async function defaultVapiTransport({ method, path, body }) {
+  const cfg = vapiConfig();
+  const res = await fetch(cfg.baseUrl + path, {
+    method,
+    headers: { Authorization: `Bearer ${cfg.apiKey}`, Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch { /* non-JSON error body */ }
+  return { status: res.status, json };
+}
+
+async function defaultGhlVoiceTransport({ method, path, body }) {
+  const cfg = ghlVoiceConfig();
+  const res = await fetch(cfg.baseUrl + path, {
+    method,
+    headers: { Authorization: `Bearer ${cfg.token}`, Version: GHL_API_VERSION_HEADER, Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch { /* non-JSON error body */ }
+  return { status: res.status, json };
+}
+
+// The GHL contact a prospect maps to: stamped on the record at import /
+// provisioning time (prospect.ghlContactId), or the Station 6 provisioning
+// record (prospect.activation.ghl.contactId).
+function ghlContactIdFor(prospect) {
+  if (prospect.ghlContactId) return String(prospect.ghlContactId);
+  const g = prospect.activation && prospect.activation.ghl;
+  return g && g.contactId ? String(g.contactId) : null;
+}
+
+const callChannels = {
+  vapi: {
+    id: 'vapi',
+    name: 'Vapi (Sarah\'s stack — crew caller assistant)',
+    config: vapiConfig,
+    // The real create-call payload: the crew caller assistant + crew number
+    // from the environment, the approved script rendered for THIS prospect
+    // (owner falls back to company — FLAG A), and the metadata the outcome
+    // webhook matches on.
+    buildPayload(prospect, template, options = {}) {
+      const cfg = vapiConfig();
+      return {
+        phoneNumberId: cfg.phoneNumberId,
+        assistantId: cfg.assistantId,
+        customer: { number: phoneE164(prospect), name: (prospect.owner && String(prospect.owner).trim()) || prospect.company || '' },
+        assistantOverrides: {
+          firstMessage: renderTemplate('Hi, is this {{owner}} with {{company}}?', prospect),
+          model: { messages: [{ role: 'system', content: renderTemplate(template.body, prospect) }] },
+        },
+        metadata: { prospectId: prospect.id, agent: 'outreach', channel: 'vapi', stepKey: options.stepKey || null },
+      };
+    },
+    async dispatch(payload) {
+      const transport = vapiTransportOverride || defaultVapiTransport;
+      const r = await transport({ method: 'POST', path: '/call/phone', body: payload });
+      if (!r || r.status < 200 || r.status >= 300) {
+        return { error: 'VAPI_DISPATCH_FAILED', status: 502, message: `Vapi create-call failed (HTTP ${r ? r.status : 'no response'}): ${(r && r.json && (r.json.message || r.json.error)) || 'no detail returned'}` };
+      }
+      return { providerCallId: (r.json && r.json.id) || null, raw: r.json };
+    },
+  },
+  ghlVoice: {
+    id: 'ghlVoice',
+    name: 'GoHighLevel Voice AI outbound (SiteShift Crew Caller workflow)',
+    config: ghlVoiceConfig,
+    // Enrolling the contact in the outreach-call workflow IS the trigger:
+    // the workflow's Voice AI Outbound Call action places the call with the
+    // SiteShift Crew Caller agent. The payload records exactly what would
+    // be posted; without a GHL contact id on the record there is nothing to
+    // enroll and the dispatch refuses cleanly (never fabricates one).
+    buildPayload(prospect, template, options = {}) {
+      const cfg = ghlVoiceConfig();
+      const contactId = ghlContactIdFor(prospect);
+      return {
+        contactId,
+        workflowId: cfg.workflowId,
+        locationId: cfg.locationId,
+        path: contactId ? `/contacts/${encodeURIComponent(contactId)}/workflow/${encodeURIComponent(cfg.workflowId)}` : null,
+        body: {},
+        metadata: { prospectId: prospect.id, agent: 'outreach', channel: 'ghlVoice', stepKey: options.stepKey || null },
+      };
+    },
+    async dispatch(payload) {
+      if (!payload.contactId || !payload.path) {
+        return { error: 'NO_GHL_CONTACT_ID', status: 400, message: 'Prospect has no GoHighLevel contact id on the record (prospect.ghlContactId / Station 6 provisioning) — nothing to enroll in the outreach-call workflow.' };
+      }
+      const transport = ghlVoiceTransportOverride || defaultGhlVoiceTransport;
+      const r = await transport({ method: 'POST', path: payload.path, body: payload.body });
+      if (!r || r.status < 200 || r.status >= 300) {
+        return { error: 'GHL_DISPATCH_FAILED', status: 502, message: `GoHighLevel workflow enrollment failed (HTTP ${r ? r.status : 'no response'}): ${(r && r.json && (r.json.message || r.json.error)) || 'no detail returned'}` };
+      }
+      return { providerCallId: (r.json && (r.json.id || r.json.enrollmentId)) || null, raw: r.json };
+    },
+  },
+};
+
+// Persistent per-day dispatch counters (state.outreach.channelUsage).
+// The Vapi counter is the enforcement record for the 10/day cap — it lives
+// in state, so it survives restarts and is shared by every run.
+function channelUsageOn(state, dateStr) {
+  const o = ensureOutreachState(state);
+  if (!o.channelUsage[dateStr] || typeof o.channelUsage[dateStr] !== 'object') o.channelUsage[dateStr] = {};
+  return o.channelUsage[dateStr];
+}
+function channelDispatchesOn(state, channelId, dateStr) {
+  const day = channelUsageOn(state, dateStr);
+  return typeof day[channelId] === 'number' ? day[channelId] : 0;
+}
+function recordChannelDispatch(state, channelId, dateStr) {
+  const day = channelUsageOn(state, dateStr);
+  day[channelId] = (typeof day[channelId] === 'number' ? day[channelId] : 0) + 1;
+  return day[channelId];
+}
+
+// Readiness from ENV PRESENCE ONLY — reports which variables are missing by
+// NAME, never a value. Safe to expose on the status endpoint.
+function channelsStatus(state, dateStr) {
+  const date = dateStr || new Date().toISOString().slice(0, 10);
+  const v = vapiConfig();
+  const g = ghlVoiceConfig();
+  const vapiToday = channelDispatchesOn(state, 'vapi', date);
+  return {
+    default: DEFAULT_CALL_CHANNEL,
+    liveSendsEnabled: LIVE_SENDS_ENABLED,
+    vapi: { configured: v.configured, missing: v.missing, cap: DAILY_CALL_CAP, dispatchesToday: vapiToday, capReached: vapiToday >= DAILY_CALL_CAP },
+    ghlVoice: { configured: g.configured, missing: g.missing, dispatchesToday: channelDispatchesOn(state, 'ghlVoice', date) },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// DISPATCH — the single live-call entry point (UNREACHABLE while the gate
+// is false). Order of refusals, in code:
+//   1. LIVE_SENDS_ENABLED false -> LIVE_SENDS_DISABLED. Nothing is read,
+//      built, counted, or sent. (Also refused when the prospect is
+//      excluded — opt-out / replied / stopped — or has no phone.)
+//   2. Unknown channel -> UNKNOWN_CALL_CHANNEL.
+//   3. Channel env incomplete -> CHANNEL_NOT_CONFIGURED with the missing
+//      variable NAMES (never values).
+//   4. vapi only: today's persistent counter at DAILY_CALL_CAP ->
+//      VAPI_DAILY_CAP_REACHED. A refusal, in the open — the call does NOT
+//      silently reroute to ghlVoice.
+//   5. Otherwise the adapter dispatches through its transport; on success
+//      the counter increments and a DISPATCHED entry lands in the global
+//      log carrying the provider call id (the webhook match key).
+// ---------------------------------------------------------------------------
+
+async function dispatchCall(state, prospect, template, options = {}) {
+  if (!LIVE_SENDS_ENABLED) {
+    return { error: 'LIVE_SENDS_DISABLED', status: 400, message: 'Station 3 live dispatch is disabled (LIVE_SENDS_ENABLED = false). The channel adapters are built and tested but unreachable; no call was placed, counted, or attempted.' };
+  }
+  if (!prospect) return { error: 'PROSPECT_NOT_FOUND', status: 404 };
+  if (!template) return { error: 'TEMPLATE_REQUIRED', status: 400, message: 'dispatchCall needs the approved template for the step being dispatched.' };
+  if (isExcluded(prospect)) return { error: 'PROSPECT_EXCLUDED', status: 400, message: 'Prospect is excluded from outreach (opt-out, replied, or stopped after a live conversation). No call placed.' };
+  if (!phoneE164(prospect)) return { error: 'NO_PHONE', status: 400, message: 'Prospect has no phone number on the record. No call placed.' };
+  const channelId = options.channel || DEFAULT_CALL_CHANNEL;
+  const channel = callChannels[channelId];
+  if (!channel) return { error: 'UNKNOWN_CALL_CHANNEL', status: 400, message: `Unknown call channel '${channelId}'. Available: ${Object.keys(callChannels).join(', ')}.` };
+  const cfg = channel.config();
+  if (!cfg.configured) {
+    return { error: 'CHANNEL_NOT_CONFIGURED', status: 400, message: `Call channel '${channelId}' is not configured — missing environment variable(s): ${cfg.missing.join(', ')}. Nothing was dispatched.`, missing: cfg.missing };
+  }
+  const date = options.date || new Date().toISOString().slice(0, 10);
+  if (channelId === 'vapi' && channelDispatchesOn(state, 'vapi', date) >= DAILY_CALL_CAP) {
+    return { error: 'VAPI_DAILY_CAP_REACHED', status: 429, refused: true, message: `Vapi daily cap reached: ${DAILY_CALL_CAP} outbound calls already dispatched today (${date}) on Vapi-provided numbers. This dispatch REFUSED — no silent fallback to another channel.`, cap: DAILY_CALL_CAP, date };
+  }
+  const payload = channel.buildPayload(prospect, template, options);
+  let dispatched;
+  try {
+    dispatched = await channel.dispatch(payload);
+  } catch (e) {
+    return { error: 'CHANNEL_TRANSPORT_ERROR', status: 502, message: `Call channel '${channelId}' transport error: ${e.message}. No dispatch was recorded.` };
+  }
+  if (dispatched.error) return { ...dispatched, channel: channelId };
+  const dispatchesToday = recordChannelDispatch(state, channelId, date);
+  const entry = appendLog(state, {
+    date,
+    prospectId: prospect.id,
+    company: prospect.company,
+    stepKey: options.stepKey || 'live-call',
+    stepDay: typeof options.stepDay === 'number' ? options.stepDay : null,
+    channel: 'call',
+    callChannel: channelId,
+    templateId: template.id,
+    status: 'DISPATCHED',
+    reason: null,
+    providerCallId: dispatched.providerCallId,
+    payload,
+  });
+  if (!prospect.outreach) prospect.outreach = { startedAt: new Date().toISOString(), status: 'IN_SEQUENCE' };
+  return { dispatched: true, channel: channelId, providerCallId: dispatched.providerCallId, logId: entry.id, dispatchesToday, entry };
+}
+
+// ---------------------------------------------------------------------------
+// OUTCOME WEBHOOKS — POST /api/outreach/webhooks/vapi and .../ghl (wired in
+// server.js). A provider reports a finished call; the outcome is recorded
+// onto the prospect's outreach state and the sequence reacts EXACTLY per
+// the rules Stations 3/7 already encode:
+//   - answered (a live conversation): outreach STOPS for this prospect —
+//     prospect.outreach.stopped is stamped and the engine's exclusion check
+//     (isExcluded) never touches them again. The human/demo path owns the
+//     record from here, exactly as a recorded reply stops Station 3.
+//   - answered + hardNo:true (or disposition 'hard-no'): a HARD NO — the
+//     permanent opt-out (markOptOut), the same stamp the scripts demand.
+//   - no-answer / busy / voicemail / failed: the outcome is recorded and
+//     the cadence ADVANCES — the step is already in the global log (the
+//     dedupe marker), so the engine proceeds to the next sequence step on
+//     its day; nothing is stopped and nothing is re-sent.
+// IDEMPOTENT on call id: every processed call id is kept in
+// state.outreach.webhookEvents; a repeat delivery returns the original
+// record with duplicate:true and changes nothing.
+// Match keys, in order: prospectId, ghlContactId (contact match), phone.
+// AUTH lives in server.js: when OUTREACH_WEBHOOK_SECRET is set, requests
+// without a matching x-outreach-webhook-secret header are rejected before
+// this function runs; when it is unset the endpoints accept unauthenticated
+// posts (documented in BUILD-REPORT — set the secret before any live use).
+// ---------------------------------------------------------------------------
+
+const WEBHOOK_CALL_STATUSES = ['answered', 'no-answer', 'busy', 'voicemail', 'failed'];
+
+function findProspectForWebhook(state, input) {
+  if (input.prospectId) {
+    const p = state.prospects.find((x) => x.id === String(input.prospectId));
+    if (p) return p;
+  }
+  if (input.ghlContactId) {
+    const p = state.prospects.find((x) => ghlContactIdFor(x) === String(input.ghlContactId));
+    if (p) return p;
+  }
+  if (input.phone) {
+    const digits = String(input.phone).replace(/\D/g, '');
+    const p = state.prospects.find((x) => {
+      const d = String(x.phoneDigits || String(x.phone || '').replace(/\D/g, '')).replace(/\D/g, '');
+      return d && (d === digits || d === digits.replace(/^1/, '') || digits === d.replace(/^1/, ''));
+    });
+    if (p) return p;
+  }
+  return null;
+}
+
+function recordCallOutcome(state, source, input = {}) {
+  const o = ensureOutreachState(state);
+  const callId = input.callId || input.call_id || input.id;
+  if (!callId) return { error: 'CALL_ID_REQUIRED', status: 400, message: 'Webhook payload must carry the provider call id (callId) — outcomes are idempotent on it.' };
+  const status = String(input.status || '').toLowerCase();
+  if (!WEBHOOK_CALL_STATUSES.includes(status)) {
+    return { error: 'INVALID_CALL_STATUS', status: 400, message: `status must be one of: ${WEBHOOK_CALL_STATUSES.join(', ')}.` };
+  }
+  const existing = o.webhookEvents.find((e) => e.callId === String(callId));
+  if (existing) return { duplicate: true, event: existing };
+
+  const prospect = findProspectForWebhook(state, input);
+  if (!prospect) return { error: 'PROSPECT_NOT_FOUND', status: 404, message: 'No prospect matches the webhook match keys (prospectId / ghlContactId / phone).' };
+
+  const at = input.at || new Date().toISOString();
+  const durationSec = typeof input.durationSec === 'number' ? input.durationSec : (typeof input.duration === 'number' ? input.duration : null);
+  const hardNo = input.hardNo === true || String(input.disposition || '').toLowerCase() === 'hard-no';
+  const event = {
+    callId: String(callId), source, prospectId: prospect.id, company: prospect.company,
+    status, durationSec, hardNo, at, receivedAt: new Date().toISOString(),
+  };
+  o.webhookEvents.push(event);
+
+  if (!prospect.outreach || typeof prospect.outreach !== 'object') prospect.outreach = { startedAt: at, status: 'IN_SEQUENCE' };
+  if (!Array.isArray(prospect.outreach.callOutcomes)) prospect.outreach.callOutcomes = [];
+  prospect.outreach.callOutcomes.push({ callId: event.callId, source, status, durationSec, hardNo, at });
+  prospect.outreach.lastCallOutcome = { callId: event.callId, status, durationSec, at };
+
+  // Stamp the outcome onto the matching global-log entry when there is one
+  // (by provider call id, else by logId, else the prospect's latest call).
+  const logEntry = o.log.find((e) => e.providerCallId && e.providerCallId === event.callId)
+    || (input.logId ? o.log.find((e) => e.id === input.logId) : null)
+    || [...o.log].reverse().find((e) => e.prospectId === prospect.id && e.channel === 'call');
+  if (logEntry) { logEntry.callOutcome = { status, durationSec, source, at }; logEntry.providerCallId = logEntry.providerCallId || event.callId; }
+
+  if (!Array.isArray(prospect.log)) prospect.log = [];
+  if (hardNo) {
+    markOptOut(state, prospect, 'HARD_NO');
+    prospect.log.push({ at, agent: 'outreach', note: `Call outcome via ${source} webhook (call ${event.callId}): ${status}${durationSec !== null ? `, ${durationSec}s` : ''} + HARD NO — permanent opt-out stamped; outreach stops forever.` });
+    event.effect = 'HARD_NO_OPT_OUT';
+  } else if (status === 'answered') {
+    prospect.outreach.stopped = true;
+    prospect.outreach.stoppedAt = at;
+    prospect.outreach.stopReason = 'LIVE_CONVERSATION';
+    prospect.outreach.status = 'STOPPED_CONVERSATION';
+    prospect.log.push({ at, agent: 'outreach', note: `Call outcome via ${source} webhook (call ${event.callId}): ANSWERED${durationSec !== null ? `, ${durationSec}s` : ''} — a live conversation. Outreach STOPS for this prospect; the record moves to the human/demo path.` });
+    event.effect = 'STOPPED_LIVE_CONVERSATION';
+  } else {
+    prospect.log.push({ at, agent: 'outreach', note: `Call outcome via ${source} webhook (call ${event.callId}): ${status.toUpperCase()}${durationSec !== null ? `, ${durationSec}s` : ''} — no conversation; the sequence cadence advances to its next step.` });
+    event.effect = 'CADENCE_ADVANCES';
+  }
+  return { event, prospect };
+}
+
+// ---------------------------------------------------------------------------
 // Global log helpers — the log is the dedupe source of truth (James's
 // send-log dedupe rule: one touch per prospect per step, enforced by the
 // log check, never by memory).
@@ -329,7 +712,7 @@ function markOptOut(state, prospect, reason) {
 }
 
 function isExcluded(prospect) {
-  return !!(prospect.optOut || prospect.doNotContact || (prospect.outreach && prospect.outreach.replied));
+  return !!(prospect.optOut || prospect.doNotContact || (prospect.outreach && (prospect.outreach.replied || prospect.outreach.stopped)));
 }
 
 // ---------------------------------------------------------------------------
@@ -526,6 +909,11 @@ function getStatus(state, dateStr) {
     prospectsEligible: state.prospects.filter((p) => (p.stage === 'qualifier' || p.stage === 'outreach') && !isExcluded(p)).length,
     sequence: DEFAULT_SEQUENCE,
     crewCaller: { id: CREW_CALLER_CONFIG.id, name: CREW_CALLER_CONFIG.name, phoneNumberId: CREW_CALLER_CONFIG.phoneNumberId },
+    // Live call channels (2026-12-06): configured is read from ENV PRESENCE
+    // ONLY — variable names when missing, never values. Both adapters stay
+    // unreachable while liveSendsEnabled is false.
+    channels: channelsStatus(state, date),
+    webhookEvents: o.webhookEvents.length,
   };
 }
 
@@ -548,4 +936,18 @@ module.exports = {
   isExcluded,
   runOutreach,
   getStatus,
+  // Live call channels + outcome webhooks (2026-12-06) — all dispatch paths
+  // refuse while LIVE_SENDS_ENABLED is false.
+  DEFAULT_CALL_CHANNEL,
+  callChannels,
+  vapiConfig,
+  ghlVoiceConfig,
+  setVapiTransport,
+  setGhlVoiceTransport,
+  ghlContactIdFor,
+  channelDispatchesOn,
+  channelsStatus,
+  dispatchCall,
+  WEBHOOK_CALL_STATUSES,
+  recordCallOutcome,
 };
