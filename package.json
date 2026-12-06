@@ -1,0 +1,1 @@
+{"description":"Crew Command — the 7-agent sales and delivery platform for trade companies. One agent, one job, one handoff. Fully hands-off for the owner.","engines":{"node":">=18"},"license":"UNLICENSED","main":"server.js","name":"agent-crew-platform","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

@@ -1,0 +1,46 @@
+{
+  "createdAt": "2026-12-06T03:15:38.835Z",
+  "prospects": [
+    {
+      "id": "p1",
+      "company": "Example Roofing Co",
+      "trade": "Roofing",
+      "city": "Tampa, FL",
+      "owner": "Owner (sample)",
+      "phone": "",
+      "email": "",
+      "stage": "prospector",
+      "fit": null,
+      "log": [
+        {
+          "at": "2026-12-06T03:15:38.835Z",
+          "agent": "prospector",
+          "note": "Sample record — replaced by live prospecting runs."
+        }
+      ]
+    },
+    {
+      "id": "p1796526939820",
+      "company": "Test HVAC LLC",
+      "trade": "HVAC",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "",
+      "email": "",
+      "stage": "prospector",
+      "fit": null,
+      "log": [
+        {
+          "at": "2026-12-06T03:15:39.820Z",
+          "agent": "prospector",
+          "note": "Added to pipeline."
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "emailsLandedBaseline": 23,
+    "emailRepliesBaseline": 0,
+    "note": "Baseline that killed email-only outreach: 25 sent, 23 landed, 0 replies (PRINT, SiteShift send log, Dec 2026)."
+  }
+}
