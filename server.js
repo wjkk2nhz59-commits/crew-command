@@ -3,6 +3,7 @@
 // 1 Prospector -> 2 Qualifier -> 3 Outreach -> 4 Demo Setter -> 5 Closer -> 6 Activation -> 7 Follow-Up
 // No external dependencies. Runs on Railway with `npm start`.
 const http = require('http');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -172,6 +173,33 @@ const server = http.createServer(async (req, res) => {
     outreach.markOptOut(state, prospect, b.reason);
     saveState(state);
     return sendJson(res, 200, { prospect });
+  }
+  // Call-outcome webhooks — Vapi / GoHighLevel report a finished call and
+  // the outcome lands on the prospect's outreach state (idempotent on call
+  // id; answered stops outreach, hard no opts out permanently, no-answer /
+  // busy / voicemail / failed advance the cadence). Recording an outcome
+  // sends nothing to anyone.
+  // AUTH: when the OUTREACH_WEBHOOK_SECRET environment variable is set, the
+  // request must carry a matching `x-outreach-webhook-secret` header or it
+  // is rejected 401 BEFORE any state is read or written. When the variable
+  // is UNSET the endpoints accept unauthenticated posts — acceptable only
+  // for local development; set the secret before any live hookup.
+  const webhookMatch = p.match(/^\/api\/outreach\/webhooks\/(vapi|ghl)$/);
+  if (webhookMatch && req.method === 'POST') {
+    const secret = process.env.OUTREACH_WEBHOOK_SECRET || '';
+    if (secret) {
+      const given = req.headers['x-outreach-webhook-secret'] || '';
+      const a = Buffer.from(String(given));
+      const b2 = Buffer.from(secret);
+      if (a.length !== b2.length || !crypto.timingSafeEqual(a, b2)) {
+        return sendJson(res, 401, { error: 'WEBHOOK_UNAUTHORIZED', message: 'Missing or wrong x-outreach-webhook-secret header.' });
+      }
+    }
+    const b = await readBody(req);
+    const result = outreach.recordCallOutcome(state, webhookMatch[1], b);
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, result.duplicate ? 200 : 201, { event: result.event, duplicate: !!result.duplicate, prospect: result.prospect });
   }
 
   // --- Station 4: Demo Agent / Setter (records + generates; sends NOTHING)
