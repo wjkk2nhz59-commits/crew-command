@@ -505,6 +505,135 @@ function channelsStatus(state, dateStr) {
 }
 
 // ---------------------------------------------------------------------------
+// GHL CONTACT-ID SYNC (built 2026-12-06) — the ghlVoice channel enrolls a
+// prospect's GHL CONTACT in the outreach-call workflow; a record with no
+// contact id refuses NO_GHL_CONTACT_ID. The 265 qualified prospects were
+// imported into GoHighLevel (tag "crew-qualified") but their platform
+// records were never stamped with the contact ids. This sync closes that
+// gap: it pages through the location's contacts (GHL API v2, the same
+// injectable-transport + env pattern as the Station 6 provisioner — here
+// only GHL_API_TOKEN + GHL_LOCATION_ID are required; the workflow id is
+// NOT needed to read contacts), matches each platform prospect by
+// NORMALIZED PHONE (last 10 digits — immune to +1 prefixes, dashes,
+// spaces, parentheses), qualified prospects first, and stamps
+// prospect.ghlContactId on a match. That stamp is the ONLY field the sync
+// writes. Unmatched prospects stay unstamped. When several contacts share
+// one phone, the FIRST contact wins and the extras are counted in
+// `duplicates` — never silently merged. Refuses cleanly, before any
+// request, when the GHL env is unset.
+// ---------------------------------------------------------------------------
+
+const GHL_SYNC_PAGE_SIZE = 100;
+const GHL_SYNC_MAX_PAGES = 1000; // runaway-cursor guard; ~100k contacts at page size 100
+
+function ghlSyncConfig() {
+  const missing = [];
+  if (!process.env.GHL_API_TOKEN) missing.push('GHL_API_TOKEN');
+  if (!process.env.GHL_LOCATION_ID) missing.push('GHL_LOCATION_ID');
+  return {
+    token: process.env.GHL_API_TOKEN || '',
+    locationId: process.env.GHL_LOCATION_ID || '',
+    baseUrl: (process.env.GHL_API_BASE_URL || GHL_API_BASE_URL).replace(/\/+$/, ''),
+    configured: missing.length === 0,
+    missing,
+  };
+}
+
+// The match key: last 10 digits of any phone value, '' when the value
+// cannot be normalized to 10 digits.
+function normalizePhone10(value) {
+  const digits = String(value == null ? '' : value).replace(/\D/g, '');
+  return digits.length >= 10 ? digits.slice(-10) : '';
+}
+
+function prospectPhone10(prospect) {
+  return normalizePhone10(prospect.phoneDigits || prospect.phone || '');
+}
+
+// "Qualified" = the Qualifier passed this record: any stage past
+// 'prospector' (in the live book today, the 265 records at 'qualifier').
+function isQualifiedProspect(prospect) {
+  return !!prospect && !!prospect.stage && prospect.stage !== 'prospector';
+}
+
+async function syncGhlContactIds(state) {
+  const cfg = ghlSyncConfig();
+  if (!cfg.configured) {
+    return { error: 'GHL_NOT_CONFIGURED', status: 400, message: `GoHighLevel contact sync is not configured — missing environment variable(s): ${cfg.missing.join(', ')}. Nothing was read from GoHighLevel and no record was changed.`, missing: cfg.missing };
+  }
+  const transport = ghlVoiceTransportOverride || defaultGhlVoiceTransport;
+
+  // Page 1..N through the location's contacts, building phone -> contact.
+  const byPhone = new Map(); // phone10 -> { contactId, extras }
+  let contactsRead = 0;
+  let startAfterId = null;
+  let startAfter = null;
+  for (let page = 0; page < GHL_SYNC_MAX_PAGES; page++) {
+    let path = `/contacts/?locationId=${encodeURIComponent(cfg.locationId)}&limit=${GHL_SYNC_PAGE_SIZE}`;
+    if (startAfterId) {
+      path += `&startAfterId=${encodeURIComponent(startAfterId)}`;
+      if (startAfter != null) path += `&startAfter=${encodeURIComponent(startAfter)}`;
+    }
+    let r;
+    try {
+      r = await transport({ method: 'GET', path });
+    } catch (e) {
+      return { error: 'GHL_SYNC_TRANSPORT_ERROR', status: 502, message: `GoHighLevel contact sync failed (transport error on page ${page + 1}): ${e.message}. No record was changed — stamping happens only after every page is read.` };
+    }
+    if (!r || r.status < 200 || r.status >= 300) {
+      return { error: 'GHL_SYNC_FAILED', status: 502, message: `GoHighLevel contact sync failed (HTTP ${r ? r.status : 'no response'} on page ${page + 1}): ${(r && r.json && (r.json.message || r.json.error)) || 'no detail returned'}` };
+    }
+    const contacts = r.json && Array.isArray(r.json.contacts) ? r.json.contacts : [];
+    contactsRead += contacts.length;
+    for (const c of contacts) {
+      const phone10 = normalizePhone10(c && c.phone);
+      if (!phone10 || !c.id) continue; // a contact with no usable phone can never match — still counted in contactsRead
+      const hit = byPhone.get(phone10);
+      if (hit) hit.extras += 1; // duplicate phone: first contact keeps the match
+      else byPhone.set(phone10, { contactId: String(c.id), extras: 0 });
+    }
+    const meta = (r.json && r.json.meta) || {};
+    if (!contacts.length || !meta.startAfterId) break; // last page
+    if (String(meta.startAfterId) === String(startAfterId)) break; // cursor not advancing — stop rather than loop
+    startAfterId = meta.startAfterId;
+    startAfter = meta.startAfter != null ? meta.startAfter : null;
+  }
+
+  // Match prospects — qualified first (stable: original order kept inside
+  // each group), then every other prospect that carries a phone.
+  const candidates = state.prospects
+    .map((p, i) => ({ p, i }))
+    .filter(({ p }) => !!prospectPhone10(p))
+    .sort((a, b) => (Number(isQualifiedProspect(b.p)) - Number(isQualifiedProspect(a.p))) || (a.i - b.i));
+  let matched = 0;
+  let duplicates = 0;
+  const dupPhonesCounted = new Set();
+  for (const { p } of candidates) {
+    const phone10 = prospectPhone10(p);
+    const hit = byPhone.get(phone10);
+    if (!hit) continue;
+    p.ghlContactId = hit.contactId; // the ONLY field the sync writes
+    matched += 1;
+    if (hit.extras > 0 && !dupPhonesCounted.has(phone10)) {
+      dupPhonesCounted.add(phone10);
+      duplicates += hit.extras;
+    }
+  }
+  return { contactsRead, matched, unmatched: candidates.length - matched, duplicates };
+}
+
+// Linkage coverage for the status endpoint: of the QUALIFIED prospects
+// (the book Station 3 works), how many carry a GHL contact id — via the
+// record stamp or a Station 6 provisioning record (ghlContactIdFor) — and
+// how many are still missing one (each missing one is a NO_GHL_CONTACT_ID
+// refusal waiting at dispatch time).
+function ghlLinkageStatus(state) {
+  const qualified = state.prospects.filter(isQualifiedProspect);
+  const withContactId = qualified.filter((p) => !!ghlContactIdFor(p)).length;
+  return { qualified: qualified.length, withContactId, missing: qualified.length - withContactId };
+}
+
+// ---------------------------------------------------------------------------
 // DISPATCH — the single live-call entry point (UNREACHABLE while the gate
 // is false). Order of refusals, in code:
 //   1. LIVE_SENDS_ENABLED false -> LIVE_SENDS_DISABLED. Nothing is read,
@@ -590,9 +719,89 @@ async function dispatchCall(state, prospect, template, options = {}) {
 // without a matching x-outreach-webhook-secret header are rejected before
 // this function runs; when it is unset the endpoints accept unauthenticated
 // posts (documented in BUILD-REPORT — set the secret before any live use).
+//
+// GHL REALITIES (the published "Crew Outreach — Voice AI Call" workflow):
+// its webhook sends ONLY ghlContactId, phone, status (GHL's
+// {{phoneCall.callStatus}}) and durationSec ({{voice_ai.duration}}). The
+// builder exposes NO call/conversation id, so GHL payloads NEVER carry a
+// callId — recordCallOutcome synthesizes a stable idempotency key for
+// that channel instead (see synthesizeGhlCallId). GHL's duration unit is
+// unstated and may render as seconds or an "M:SS" clock string (see
+// parseDurationSec), and its statuses are GHL phone-call vocabulary, not
+// our enum (see normalizeGhlCallStatus). Vapi behavior is unchanged: a
+// real callId is required and the status must already be our enum.
 // ---------------------------------------------------------------------------
 
 const WEBHOOK_CALL_STATUSES = ['answered', 'no-answer', 'busy', 'voicemail', 'failed'];
+
+// Duration arrives in provider shapes: a number of seconds, a numeric
+// string, an "M:SS" (or "H:MM:SS") clock string, or a "31s"-style
+// suffixed string. Parse to a NUMBER of seconds; anything unparseable
+// becomes null — never a throw, never a NaN on the record.
+function parseDurationSec(input = {}) {
+  const v = input.durationSec != null ? input.durationSec : input.duration;
+  if (v == null) return null;
+  if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? v : null;
+  const s = String(v).trim();
+  if (!s) return null;
+  if (/^\d+(?:\.\d+)?$/.test(s)) return Number(s);
+  if (/^\d+(?::[0-5]?\d){1,2}$/.test(s)) {
+    return s.split(':').reduce((acc, part) => acc * 60 + Number(part), 0);
+  }
+  const suffixed = s.match(/^(\d+(?:\.\d+)?)\s*s(?:ec(?:ond)?s?)?\.?$/i);
+  if (suffixed) return Number(suffixed[1]);
+  return null;
+}
+
+// GHL reports PHONE-CALL statuses ({{phoneCall.callStatus}}), not our
+// enum. Normalize the provider vocabulary onto WEBHOOK_CALL_STATUSES.
+// Unknown strings degrade to 'failed' and the raw provider string is
+// preserved on the record (rawStatus) so nothing is silently rewritten.
+// An ambiguous status with a positive duration (a call that lasted)
+// means a real conversation happened -> 'answered'.
+function normalizeGhlCallStatus(rawStatus, durationSec) {
+  const raw = rawStatus == null ? '' : String(rawStatus);
+  const s = raw.toLowerCase().trim().replace(/[\s_]+/g, '-');
+  let status = null;
+  if (['answered', 'completed', 'complete', 'connected', 'ended', 'success', 'successful'].includes(s)) status = 'answered';
+  else if (['no-answer', 'noanswer', 'unanswered', 'not-answered', 'no-response', 'missed'].includes(s)) status = 'no-answer';
+  else if (s === 'busy') status = 'busy';
+  else if (['voicemail', 'voice-mail'].includes(s)) status = 'voicemail';
+  else if (['failed', 'error', 'canceled', 'cancelled', 'failure', 'undelivered'].includes(s)) status = 'failed';
+  if (!status) status = (typeof durationSec === 'number' && durationSec > 0) ? 'answered' : 'failed';
+  return { status, rawStatus: raw };
+}
+
+// The prospect's CURRENT sequence step, for synthesized-key purposes:
+// the latest call step the engine has logged for them (call-day0,
+// call-day7), else the last call step stamped in their own step map,
+// else a stable 'no-step' bucket. Recording an outcome never changes
+// this value, so a re-delivered webhook for the same call recomputes
+// the SAME key, while the next call — logged under its own later step —
+// keys differently and is not swallowed as a duplicate.
+function currentCallStepKey(state, prospect) {
+  const o = ensureOutreachState(state);
+  const logged = [...o.log].reverse().find((e) => e.prospectId === prospect.id && e.channel === 'call' && e.stepKey);
+  if (logged) return logged.stepKey;
+  if (prospect.outreach && prospect.outreach.steps) {
+    const done = DEFAULT_SEQUENCE.filter((s) => s.channel === 'call' && prospect.outreach.steps[s.key]);
+    if (done.length) return done[done.length - 1].key;
+  }
+  return 'no-step';
+}
+
+// GHL sends no call id — synthesize a stable idempotency key from the
+// fields it does send: contact + NORMALIZED status + NORMALIZED
+// duration + the prospect's current sequence step. A re-delivery of the
+// same call's webhook recomputes the identical key and dedupes; a
+// genuine second call lands at a later step and records fresh.
+function synthesizeGhlCallId(state, prospect, input, status, durationSec) {
+  const contactKey = String(input.ghlContactId || ghlContactIdFor(prospect) || '')
+    || String(input.phone || '').replace(/\D/g, '')
+    || prospect.id;
+  const durKey = typeof durationSec === 'number' ? String(durationSec) : 'nodur';
+  return `ghl:${contactKey}:${status}:${durKey}:${currentCallStepKey(state, prospect)}`;
+}
 
 function findProspectForWebhook(state, input) {
   if (input.prospectId) {
@@ -616,30 +825,61 @@ function findProspectForWebhook(state, input) {
 
 function recordCallOutcome(state, source, input = {}) {
   const o = ensureOutreachState(state);
-  const callId = input.callId || input.call_id || input.id;
-  if (!callId) return { error: 'CALL_ID_REQUIRED', status: 400, message: 'Webhook payload must carry the provider call id (callId) — outcomes are idempotent on it.' };
-  const status = String(input.status || '').toLowerCase();
-  if (!WEBHOOK_CALL_STATUSES.includes(status)) {
-    return { error: 'INVALID_CALL_STATUS', status: 400, message: `status must be one of: ${WEBHOOK_CALL_STATUSES.join(', ')}.` };
-  }
-  const existing = o.webhookEvents.find((e) => e.callId === String(callId));
-  if (existing) return { duplicate: true, event: existing };
+  const isGhl = source === 'ghl';
+  const durationSec = parseDurationSec(input);
 
-  const prospect = findProspectForWebhook(state, input);
-  if (!prospect) return { error: 'PROSPECT_NOT_FOUND', status: 404, message: 'No prospect matches the webhook match keys (prospectId / ghlContactId / phone).' };
+  // Status: Vapi posts our enum and stays strict. GHL posts its own
+  // phone-call vocabulary — normalize it (unknown -> failed, with the
+  // raw provider string preserved on the record as rawStatus).
+  let status;
+  let rawStatus = null;
+  if (isGhl) {
+    if (input.status == null || String(input.status).trim() === '') {
+      return { error: 'INVALID_CALL_STATUS', status: 400, message: 'status is required — GHL webhooks carry {{phoneCall.callStatus}}.' };
+    }
+    ({ status, rawStatus } = normalizeGhlCallStatus(input.status, durationSec));
+  } else {
+    status = String(input.status || '').toLowerCase();
+    if (!WEBHOOK_CALL_STATUSES.includes(status)) {
+      return { error: 'INVALID_CALL_STATUS', status: 400, message: `status must be one of: ${WEBHOOK_CALL_STATUSES.join(', ')}.` };
+    }
+  }
+
+  let callId = input.callId || input.call_id || input.id || null;
+  let prospect = null;
+  if (callId) {
+    const existing = o.webhookEvents.find((e) => e.callId === String(callId));
+    if (existing) return { duplicate: true, event: existing };
+  } else {
+    // Vapi must carry its real call id. GHL never sends one — match the
+    // prospect first, then synthesize the idempotency key from the
+    // normalized outcome + the prospect's current sequence step.
+    if (!isGhl) return { error: 'CALL_ID_REQUIRED', status: 400, message: 'Webhook payload must carry the provider call id (callId) — outcomes are idempotent on it.' };
+    prospect = findProspectForWebhook(state, input);
+    if (!prospect) return { error: 'PROSPECT_NOT_FOUND', status: 404, message: 'No prospect matches the webhook match keys (prospectId / ghlContactId / phone).' };
+    callId = synthesizeGhlCallId(state, prospect, input, status, durationSec);
+    const existing = o.webhookEvents.find((e) => e.callId === callId);
+    if (existing) return { duplicate: true, event: existing };
+  }
+  if (!prospect) {
+    prospect = findProspectForWebhook(state, input);
+    if (!prospect) return { error: 'PROSPECT_NOT_FOUND', status: 404, message: 'No prospect matches the webhook match keys (prospectId / ghlContactId / phone).' };
+  }
 
   const at = input.at || new Date().toISOString();
-  const durationSec = typeof input.durationSec === 'number' ? input.durationSec : (typeof input.duration === 'number' ? input.duration : null);
   const hardNo = input.hardNo === true || String(input.disposition || '').toLowerCase() === 'hard-no';
   const event = {
     callId: String(callId), source, prospectId: prospect.id, company: prospect.company,
     status, durationSec, hardNo, at, receivedAt: new Date().toISOString(),
   };
+  if (rawStatus !== null) event.rawStatus = rawStatus;
   o.webhookEvents.push(event);
 
   if (!prospect.outreach || typeof prospect.outreach !== 'object') prospect.outreach = { startedAt: at, status: 'IN_SEQUENCE' };
   if (!Array.isArray(prospect.outreach.callOutcomes)) prospect.outreach.callOutcomes = [];
-  prospect.outreach.callOutcomes.push({ callId: event.callId, source, status, durationSec, hardNo, at });
+  const outcomeEntry = { callId: event.callId, source, status, durationSec, hardNo, at };
+  if (rawStatus !== null) outcomeEntry.rawStatus = rawStatus;
+  prospect.outreach.callOutcomes.push(outcomeEntry);
   prospect.outreach.lastCallOutcome = { callId: event.callId, status, durationSec, at };
 
   // Stamp the outcome onto the matching global-log entry when there is one
@@ -914,6 +1154,10 @@ function getStatus(state, dateStr) {
     // unreachable while liveSendsEnabled is false.
     channels: channelsStatus(state, date),
     webhookEvents: o.webhookEvents.length,
+    // GHL contact linkage (2026-12-06): of the qualified book, how many
+    // records carry a GoHighLevel contact id for the ghlVoice channel and
+    // how many are still missing one. Counts only — never ids or values.
+    ghlLinkage: ghlLinkageStatus(state),
   };
 }
 
@@ -948,6 +1192,17 @@ module.exports = {
   channelDispatchesOn,
   channelsStatus,
   dispatchCall,
+  // GHL contact-ID sync (2026-12-06) — stamps ghlContactId by phone match.
+  ghlSyncConfig,
+  normalizePhone10,
+  prospectPhone10,
+  isQualifiedProspect,
+  syncGhlContactIds,
+  ghlLinkageStatus,
   WEBHOOK_CALL_STATUSES,
   recordCallOutcome,
+  parseDurationSec,
+  normalizeGhlCallStatus,
+  currentCallStepKey,
+  synthesizeGhlCallId,
 };
