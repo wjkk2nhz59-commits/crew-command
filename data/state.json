@@ -10,14 +10,36 @@
       "phone": "",
       "email": "",
       "stage": "prospector",
-      "fit": null,
+      "fit": 0,
       "log": [
         {
           "at": "2026-12-06T03:15:38.835Z",
           "agent": "prospector",
           "note": "Sample record — replaced by live prospecting runs."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 0/100, reasons: NO_PHONE, NO_REVIEW_DATA. Stays at Prospector stage."
         }
-      ]
+      ],
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 0,
+        "reasons": [
+          "NO_PHONE",
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      }
     },
     {
       "id": "p1796526939820",
@@ -28,12 +50,6328 @@
       "phone": "",
       "email": "",
       "stage": "prospector",
-      "fit": null,
+      "fit": 0,
       "log": [
         {
           "at": "2026-12-06T03:15:39.820Z",
           "agent": "prospector",
           "note": "Added to pipeline."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 0/100, reasons: NO_PHONE, NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ],
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 0,
+        "reasons": [
+          "NO_PHONE",
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      }
+    },
+    {
+      "id": "p1796530843806-1",
+      "company": "Jon Myers Roofing & Construction",
+      "trade": "Roofing",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 447-2764",
+      "phoneDigits": "7274472764",
+      "email": "",
+      "website": "https://jonmyersroofingandconstruction.com/",
+      "reviews": {
+        "count": 18,
+        "rating": 4.7777777777778
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.806Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843806-2",
+      "company": "Done Rite Roofing Inc",
+      "trade": "Roofing",
+      "city": "Palm Harbor, FL",
+      "owner": "",
+      "phone": "(727) 945-6560",
+      "phoneDigits": "7279456560",
+      "email": "",
+      "website": "https://www.doneriteroofinginc.com/",
+      "reviews": {
+        "count": 80,
+        "rating": 4.4625
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.806Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-3",
+      "company": "No 1 Home Roofing Inc",
+      "trade": "Roofing",
+      "city": "Palm Harbor, FL",
+      "owner": "",
+      "phone": "(727) 781-7663",
+      "phoneDigits": "7277817663",
+      "email": "",
+      "website": "https://www.no1homeroofing.com/",
+      "reviews": {
+        "count": 26,
+        "rating": 4.3076923076923
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-4",
+      "company": "A Old Time Roofing",
+      "trade": "Roofing",
+      "city": "St. Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 824-9996",
+      "phoneDigits": "7278249996",
+      "email": "",
+      "website": "https://oldtimeroofing.net/",
+      "reviews": {
+        "count": 28,
+        "rating": 4.6071428571429
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-5",
+      "company": "Dynamic Roofing Concepts",
+      "trade": "Roofing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 657-7663",
+      "phoneDigits": "8136577663",
+      "email": "",
+      "website": "https://www.dynamicroofingconcepts.com/",
+      "reviews": {
+        "count": 1,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-6",
+      "company": "Webb Roofing Inc",
+      "trade": "Roofing",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 585-9434",
+      "phoneDigits": "7275859434",
+      "email": "",
+      "website": "https://usamapsdet.top/details/webb-roofing-inc-ChIJ26C",
+      "reviews": {
+        "count": 2,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-7",
+      "company": "Fortress Roofing Inc",
+      "trade": "Roofing",
+      "city": "St Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 230-8848",
+      "phoneDigits": "7272308848",
+      "email": "",
+      "website": "",
+      "reviews": {
+        "count": 1,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_WEBSITE"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 55,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 55,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_WEBSITE."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 55/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-8",
+      "company": "ACE'S Roofing",
+      "trade": "Roofing",
+      "city": "St. Petersburg, FL",
+      "owner": "",
+      "phone": "",
+      "phoneDigits": "",
+      "email": "",
+      "website": "https://www.acesroofingstpetersburg.com/contact",
+      "reviews": {
+        "count": 2,
+        "rating": 3
+      },
+      "flags": [
+        "MISSING_PHONE",
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 10,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 10,
+        "reasons": [
+          "NO_PHONE",
+          "LOW_REVIEW_COUNT",
+          "LOW_RATING"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_PHONE, MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 10/100, reasons: NO_PHONE, LOW_REVIEW_COUNT, LOW_RATING. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-9",
+      "company": "North Point Roofing",
+      "trade": "Roofing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 424-6834",
+      "phoneDigits": "8134246834",
+      "email": "",
+      "website": "https://www.northpointroofingfl.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-10",
+      "company": "Commercial Roof Tech",
+      "trade": "Roofing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 568-6906",
+      "phoneDigits": "8135686906",
+      "email": "",
+      "website": "https://commercialrooftech.com/contact",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-11",
+      "company": "Brandon Roofing Experts",
+      "trade": "Roofing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 565-2270",
+      "phoneDigits": "8135652270",
+      "email": "",
+      "website": "https://www.brandonroofingexperts.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-12",
+      "company": "Roofing Brandon Boys",
+      "trade": "Roofing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 939-3260",
+      "phoneDigits": "8139393260",
+      "email": "",
+      "website": "https://roofingbrandonboys.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-13",
+      "company": "Quick Quote Roofing",
+      "trade": "Roofing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 851-4808",
+      "phoneDigits": "8138514808",
+      "email": "",
+      "website": "https://quickquoteroofing.com",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-14",
+      "company": "JD Contractors",
+      "trade": "Roofing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 662-4755",
+      "phoneDigits": "8136624755",
+      "email": "",
+      "website": "https://jdc-roofing.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-15",
+      "company": "Mighty Dog Roofing of Southeast Tampa",
+      "trade": "Roofing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 579-6973",
+      "phoneDigits": "8135796973",
+      "email": "",
+      "website": "https://www.mightydogroofing.com/southeast-tampa-fl",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-16",
+      "company": "Roof Artisan LLC",
+      "trade": "Roofing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 361-7444",
+      "phoneDigits": "8133617444",
+      "email": "",
+      "website": "https://www.roofartisan.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-17",
+      "company": "ProBuild Roofing & Restoration of Florida LLC",
+      "trade": "Roofing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 797-0101",
+      "phoneDigits": "8137970101",
+      "email": "",
+      "website": "http://www.probuildroof.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-18",
+      "company": "Construction Experts Tampa",
+      "trade": "Roofing",
+      "city": "Dover, FL",
+      "owner": "",
+      "phone": "(727) 222-1353",
+      "phoneDigits": "7272221353",
+      "email": "",
+      "website": "http://constructionexpertflorida.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-19",
+      "company": "Polymath Construction Group",
+      "trade": "Roofing",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 238-8606",
+      "phoneDigits": "7272388606",
+      "email": "",
+      "website": "https://polymathconstructiongroup.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-20",
+      "company": "Dean Roofing Company",
+      "trade": "Roofing",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 446-6077",
+      "phoneDigits": "7274466077",
+      "email": "",
+      "website": "https://deanroofs.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-21",
+      "company": "Florida ResCom Roofing Inc.",
+      "trade": "Roofing",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 483-0456",
+      "phoneDigits": "7274830456",
+      "email": "",
+      "website": "http://flrescomroofing.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-22",
+      "company": "Triumph Roofing",
+      "trade": "Roofing",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(800) 969-4223",
+      "phoneDigits": "8009694223",
+      "email": "",
+      "website": "http://www.triumphroofing.org/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-23",
+      "company": "McMullen Roofing",
+      "trade": "Roofing",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 441-1604",
+      "phoneDigits": "7274411604",
+      "email": "",
+      "website": "http://www.mcmullenroofing.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-24",
+      "company": "J.C. Jones & Co. Roofing and Construction",
+      "trade": "Roofing",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(833) 525-6637",
+      "phoneDigits": "8335256637",
+      "email": "",
+      "website": "http://www.jcjonesco.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-25",
+      "company": "Skylight Specialists Of Florida",
+      "trade": "Roofing",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 620-7700",
+      "phoneDigits": "7276207700",
+      "email": "",
+      "website": "https://florida.skyspec.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-26",
+      "company": "Gulfstar Electric",
+      "trade": "Electrical",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 755-1805",
+      "phoneDigits": "7277551805",
+      "email": "",
+      "website": "https://gulfstarelectric.com/",
+      "reviews": {
+        "count": 18,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-27",
+      "company": "Taddeo Electrical Contractors",
+      "trade": "Electrical",
+      "city": "Hudson, FL",
+      "owner": "",
+      "phone": "(352) 710-0084",
+      "phoneDigits": "3527100084",
+      "email": "",
+      "website": "https://taddeoelectric.com/",
+      "reviews": {
+        "count": 9,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-28",
+      "company": "Bryan Hindman Electric",
+      "trade": "Electrical",
+      "city": "Riverview, FL",
+      "owner": "",
+      "phone": "(813) 672-4084",
+      "phoneDigits": "8136724084",
+      "email": "",
+      "website": "https://bryanhindmanelectric.com/",
+      "reviews": {
+        "count": 6,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-29",
+      "company": "East-West Electric",
+      "trade": "Electrical",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 205-9496",
+      "phoneDigits": "7272059496",
+      "email": "",
+      "website": "https://east-westelectric.com/",
+      "reviews": {
+        "count": 1,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-30",
+      "company": "Montgomery Electrical Services",
+      "trade": "Electrical",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 447-1540",
+      "phoneDigits": "7274471540",
+      "email": "",
+      "website": "https://montgomeryelec.com/",
+      "reviews": {
+        "count": 1,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-31",
+      "company": "D'Andrea Electric Professional Contractors",
+      "trade": "Electrical",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 425-5617",
+      "phoneDigits": "7274255617",
+      "email": "",
+      "website": "http://www.dandreaelectric.com/",
+      "reviews": {
+        "count": 5,
+        "rating": 4
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-32",
+      "company": "The Electric Connection",
+      "trade": "Electrical",
+      "city": "St Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 821-1568",
+      "phoneDigits": "7278211568",
+      "email": "",
+      "website": "https://electricconnection.weebly.com/",
+      "reviews": {
+        "count": 1,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-33",
+      "company": "Groves Electric Inc.",
+      "trade": "Electrical",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(813) 789-3400",
+      "phoneDigits": "8137893400",
+      "email": "",
+      "website": "https://www.groveselectricinc.com/",
+      "reviews": {
+        "count": 6,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-34",
+      "company": "Exodus Electric Corp.",
+      "trade": "Electrical",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 444-4445",
+      "phoneDigits": "8134444445",
+      "email": "",
+      "website": "http://www.exoduselectric.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-35",
+      "company": "A Solid Connection Electrical Services of SWFL LLC",
+      "trade": "Electrical",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 822-7294",
+      "phoneDigits": "8138227294",
+      "email": "",
+      "website": "http://asolidconnection.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-36",
+      "company": "Connected Power",
+      "trade": "Electrical",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(866) 769-3711",
+      "phoneDigits": "8667693711",
+      "email": "",
+      "website": "https://connectedpower.com/contact/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-37",
+      "company": "Cablelytics",
+      "trade": "Electrical",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 498-2001",
+      "phoneDigits": "8134982001",
+      "email": "",
+      "website": "http://www.cablelytics.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-38",
+      "company": "Ace Electrical Services Inc",
+      "trade": "Electrical",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 643-9900",
+      "phoneDigits": "8136439900",
+      "email": "",
+      "website": "http://www.aceelectrical.com",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-39",
+      "company": "Allstar Electrical Experts",
+      "trade": "Electrical",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(888) 952-5578",
+      "phoneDigits": "8889525578",
+      "email": "",
+      "website": "https://www.allstarelectrician.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-40",
+      "company": "Lewis Electrical Solutions",
+      "trade": "Electrical",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 344-2037",
+      "phoneDigits": "8133442037",
+      "email": "",
+      "website": "http://www.electricalrepairpro.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-41",
+      "company": "Copperline Electric",
+      "trade": "Electrical",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(813) 995-0400",
+      "phoneDigits": "8139950400",
+      "email": "",
+      "website": "http://ceiflorida.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-42",
+      "company": "McCullough's Electrical Concepts Inc.",
+      "trade": "Electrical",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 439-1229",
+      "phoneDigits": "7274391229",
+      "email": "",
+      "website": "http://www.mcculloughselectrical.com",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-43",
+      "company": "Consolidated Electric",
+      "trade": "Electrical",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 234-5557",
+      "phoneDigits": "7272345557",
+      "email": "",
+      "website": "http://consolidatedelectricllc.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-44",
+      "company": "XMasLightsInstall",
+      "trade": "Electrical",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 418-3195",
+      "phoneDigits": "7274183195",
+      "email": "",
+      "website": "http://www.xmaslightsinstall.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-45",
+      "company": "Grand Electric Contractors",
+      "trade": "Electrical",
+      "city": "Belleair, FL",
+      "owner": "",
+      "phone": "(727) 270-9058",
+      "phoneDigits": "7272709058",
+      "email": "",
+      "website": "http://grand-electric-belleair.jany.io/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-46",
+      "company": "Phillips Solutions Electrical Contractor",
+      "trade": "Electrical",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(813) 525-2130",
+      "phoneDigits": "8135252130",
+      "email": "",
+      "website": "http://phillipssolutionsllc.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.048Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-47",
+      "company": "Blue Collar Electric",
+      "trade": "Electrical",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 732-4711",
+      "phoneDigits": "7277324711",
+      "email": "",
+      "website": "https://www.bluecollar-electric.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.048Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-48",
+      "company": "Axiom Power Electrical Contractors",
+      "trade": "Electrical",
+      "city": "Pinellas Park, FL",
+      "owner": "",
+      "phone": "(813) 308-9328",
+      "phoneDigits": "8133089328",
+      "email": "",
+      "website": "http://www.axiompower.net/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-49",
+      "company": "Morgan & Burt Electric",
+      "trade": "Electrical",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 507-0997",
+      "phoneDigits": "7275070997",
+      "email": "",
+      "website": "https://morganandburt.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-50",
+      "company": "Phenix Group Ventures Corporation",
+      "trade": "Electrical",
+      "city": "Palm Harbor, FL",
+      "owner": "",
+      "phone": "(727) 772-1704",
+      "phoneDigits": "7277721704",
+      "email": "",
+      "website": "http://www.phenixgroupventurescorp.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-51",
+      "company": "Clearwater Plumbing",
+      "trade": "Plumbing",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 446-8355",
+      "phoneDigits": "7274468355",
+      "email": "",
+      "website": "http://clearwaterplumbing.com/",
+      "reviews": {
+        "count": 20,
+        "rating": 4.5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-52",
+      "company": "McGill Plumbing and Water Treatment",
+      "trade": "Plumbing",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 585-2052",
+      "phoneDigits": "7275852052",
+      "email": "",
+      "website": "https://www.mcgillplumbing.com/",
+      "reviews": {
+        "count": 55,
+        "rating": 4.5090909090909
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-53",
+      "company": "The Drain Team",
+      "trade": "Plumbing",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 573-5400",
+      "phoneDigits": "7275735400",
+      "email": "",
+      "website": "https://thedrainteam.com/",
+      "reviews": {
+        "count": 26,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-54",
+      "company": "Elite Plumbing Services, Inc.",
+      "trade": "Plumbing",
+      "city": "Palm Harbor, FL",
+      "owner": "",
+      "phone": "(727) 234-5338",
+      "phoneDigits": "7272345338",
+      "email": "",
+      "website": "https://eliteplumbing.net/",
+      "reviews": {
+        "count": 33,
+        "rating": 4.7272727272727
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-55",
+      "company": "Clog Kings, LLC",
+      "trade": "Plumbing",
+      "city": "St. Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 479-4028",
+      "phoneDigits": "7274794028",
+      "email": "",
+      "website": "https://clogkingsllc.com/",
+      "reviews": {
+        "count": 23,
+        "rating": 4.8695652173913
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-56",
+      "company": "Johnnie Jones Plumbing Company Incorporated",
+      "trade": "Plumbing",
+      "city": "St Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 323-2300",
+      "phoneDigits": "7273232300",
+      "email": "",
+      "website": "http://johnnie-co-inc.jany.io/",
+      "reviews": {
+        "count": 10,
+        "rating": 4.6
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-57",
+      "company": "Antone's Plumbing",
+      "trade": "Plumbing",
+      "city": "St Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 343-4193",
+      "phoneDigits": "7273434193",
+      "email": "",
+      "website": "http://www.antonesplumbing.com/",
+      "reviews": {
+        "count": 16,
+        "rating": 4.625
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-58",
+      "company": "Llona Plumbing",
+      "trade": "Plumbing",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(813) 477-1870",
+      "phoneDigits": "8134771870",
+      "email": "",
+      "website": "",
+      "reviews": {
+        "count": 16,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_WEBSITE"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 70,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 70,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_WEBSITE."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 70/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-59",
+      "company": "A-Stone Plumbing Company of Hillsborough County",
+      "trade": "Plumbing",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(813) 681-1900",
+      "phoneDigits": "8136811900",
+      "email": "",
+      "website": "http://www.plumberoftampa.com/",
+      "reviews": {
+        "count": 7,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-60",
+      "company": "Dunedin Plumbing Inc",
+      "trade": "Plumbing",
+      "city": "Dunedin, FL",
+      "owner": "",
+      "phone": "(727) 734-2879",
+      "phoneDigits": "7277342879",
+      "email": "",
+      "website": "http://www.dunedinplumbing.com/",
+      "reviews": {
+        "count": 19,
+        "rating": 3.8947368421053
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_RATING"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_RATING. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-61",
+      "company": "Scotto's Plumbing",
+      "trade": "Plumbing",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 581-5828",
+      "phoneDigits": "7275815828",
+      "email": "",
+      "website": "http://www.scottoplumbing.com/",
+      "reviews": {
+        "count": 8,
+        "rating": 4.375
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-62",
+      "company": "Gill Precision Plumbing Inc",
+      "trade": "Plumbing",
+      "city": "Palm Harbor, FL",
+      "owner": "",
+      "phone": "(727) 789-1484",
+      "phoneDigits": "7277891484",
+      "email": "",
+      "website": "https://gillmyplumber.com/index.html",
+      "reviews": {
+        "count": 4,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-63",
+      "company": "Lynch Plumbing Inc",
+      "trade": "Plumbing",
+      "city": "Oldsmar, FL",
+      "owner": "",
+      "phone": "(727) 785-5500",
+      "phoneDigits": "7277855500",
+      "email": "",
+      "website": "https://lynchplumbing.com",
+      "reviews": {
+        "count": 7,
+        "rating": 3.8571428571429
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "LOW_REVIEW_COUNT",
+          "LOW_RATING"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: LOW_REVIEW_COUNT, LOW_RATING. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-64",
+      "company": "Southern Supply",
+      "trade": "Plumbing",
+      "city": "St Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 896-5018",
+      "phoneDigits": "7278965018",
+      "email": "",
+      "website": "https://www.southernsupplyfl.net/",
+      "reviews": {
+        "count": 1,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-65",
+      "company": "Batton Plumbing Co Inc",
+      "trade": "Plumbing",
+      "city": "St Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 822-3282",
+      "phoneDigits": "7278223282",
+      "email": "",
+      "website": "http://www.battonplumbing.com/",
+      "reviews": {
+        "count": 4,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-66",
+      "company": "Harper Limbach",
+      "trade": "Plumbing",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(813) 207-0057",
+      "phoneDigits": "8132070057",
+      "email": "",
+      "website": "https://www.harperlimbach.com/",
+      "reviews": {
+        "count": 16,
+        "rating": 3.875
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_RATING"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_RATING. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-67",
+      "company": "Pro Plumbing Services Corp",
+      "trade": "Plumbing",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(813) 238-9511",
+      "phoneDigits": "8132389511",
+      "email": "",
+      "website": "",
+      "reviews": {
+        "count": 2,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_WEBSITE"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 55,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 55,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_WEBSITE."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 55/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-68",
+      "company": "Ace Plumbers Brandon",
+      "trade": "Plumbing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 214-5295",
+      "phoneDigits": "8132145295",
+      "email": "",
+      "website": "http://aceplumbersbrandon.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-69",
+      "company": "Roto-Rooter",
+      "trade": "Plumbing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 908-7019",
+      "phoneDigits": "8139087019",
+      "email": "",
+      "website": "https://www.rotorooter.com/brandonfl/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-70",
+      "company": "Neptune Springs, Llc",
+      "trade": "Plumbing",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(813) 760-3002",
+      "phoneDigits": "8137603002",
+      "email": "",
+      "website": "http://www.neptunespring.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-71",
+      "company": "Gideons & Greco Plumbing Co, Inc.",
+      "trade": "Plumbing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 681-8567",
+      "phoneDigits": "8136818567",
+      "email": "",
+      "website": "http://www.gideons.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-72",
+      "company": "The GOAT Plumbing Company",
+      "trade": "Plumbing",
+      "city": "Riverview, FL",
+      "owner": "",
+      "phone": "(813) 295-2452",
+      "phoneDigits": "8132952452",
+      "email": "",
+      "website": "https://thegoatplumbingcompany.com/riverview-plumbers/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-73",
+      "company": "Complete Plumbing & Drain",
+      "trade": "Plumbing",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 819-9240",
+      "phoneDigits": "8138199240",
+      "email": "",
+      "website": "https://www.completeplumbinganddrains.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-74",
+      "company": "J&S Plumbing",
+      "trade": "Plumbing",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(813) 560-0169",
+      "phoneDigits": "8135600169",
+      "email": "",
+      "website": "https://jsplumbinginc.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-75",
+      "company": "Southeastern Pump",
+      "trade": "Plumbing",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(813) 514-0391",
+      "phoneDigits": "8135140391",
+      "email": "",
+      "website": "https://sepump.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-76",
+      "company": "Jamie's Air Conditioning",
+      "trade": "HVAC",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 685-8027",
+      "phoneDigits": "8136858027",
+      "email": "",
+      "website": "http://jamiesairconditioning.com/",
+      "reviews": {
+        "count": 18,
+        "rating": 4.8333333333333
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-77",
+      "company": "Marlin James Air Conditioning & Heating",
+      "trade": "HVAC",
+      "city": "Valrico, FL",
+      "owner": "",
+      "phone": "(813) 689-0817",
+      "phoneDigits": "8136890817",
+      "email": "",
+      "website": "https://www.marlinjames.com/",
+      "reviews": {
+        "count": 49,
+        "rating": 4.6530612244898
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-78",
+      "company": "Advanced Cooling Systems",
+      "trade": "HVAC",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 334-7155",
+      "phoneDigits": "7273347155",
+      "email": "",
+      "website": "https://acs-advancedcooling.com/service-area/clearwater-fl",
+      "reviews": {
+        "count": 24,
+        "rating": 4.9166666666667
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-79",
+      "company": "Adirondack Services",
+      "trade": "HVAC",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 559-7742",
+      "phoneDigits": "7275597742",
+      "email": "",
+      "website": "http://adirondackservices.com/",
+      "reviews": {
+        "count": 17,
+        "rating": 4.8823529411765
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-80",
+      "company": "United Air Conditioning",
+      "trade": "HVAC",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 314-7408",
+      "phoneDigits": "7273147408",
+      "email": "",
+      "website": "https://unitedairconditioning.com/",
+      "reviews": {
+        "count": 43,
+        "rating": 4.5813953488372
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-81",
+      "company": "Air Zone Air Conditioning and Heating",
+      "trade": "HVAC",
+      "city": "Oldsmar, FL",
+      "owner": "",
+      "phone": "(813) 855-4191",
+      "phoneDigits": "8138554191",
+      "email": "",
+      "website": "https://airzonetampabay.com/",
+      "reviews": {
+        "count": 60,
+        "rating": 4.2333333333333
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-82",
+      "company": "T & W Air Conditioning",
+      "trade": "HVAC",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 294-9541",
+      "phoneDigits": "8132949541",
+      "email": "",
+      "website": "",
+      "reviews": {
+        "count": 20,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_WEBSITE"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 70,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 70,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_WEBSITE."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 70/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-83",
+      "company": "AM Aire Inc",
+      "trade": "HVAC",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 331-9539",
+      "phoneDigits": "7273319539",
+      "email": "",
+      "website": "http://amaire.net/",
+      "reviews": {
+        "count": 5,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-84",
+      "company": "The Lint Man",
+      "trade": "HVAC",
+      "city": "Palm Harbor, FL",
+      "owner": "",
+      "phone": "(727) 789-5327",
+      "phoneDigits": "7277895327",
+      "email": "",
+      "website": "https://www.thelintman.net/",
+      "reviews": {
+        "count": 3,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-85",
+      "company": "Reliable AC Repair Brandon",
+      "trade": "HVAC",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(656) 236-0002",
+      "phoneDigits": "6562360002",
+      "email": "",
+      "website": "http://reliableacrepairinbrandon.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-86",
+      "company": "Starboard A/C",
+      "trade": "HVAC",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 681-1113",
+      "phoneDigits": "8136811113",
+      "email": "",
+      "website": "https://www.starboardac.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.807Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843807-87",
+      "company": "Tons of Cooling and Heating",
+      "trade": "HVAC",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(656) 789-0009",
+      "phoneDigits": "6567890009",
+      "email": "",
+      "website": "http://tonsofcooling.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-88",
+      "company": "Quick Quote Heating and Air",
+      "trade": "HVAC",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 776-5539",
+      "phoneDigits": "8137765539",
+      "email": "",
+      "website": "https://quickquoteheatingandair.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-89",
+      "company": "Climate Care Heating and Cooling",
+      "trade": "HVAC",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 861-5569",
+      "phoneDigits": "8138615569",
+      "email": "",
+      "website": "https://climatecareheatingandcooling.com/brandon-air-conditioning-services/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-90",
+      "company": "Baker Distributing Company",
+      "trade": "HVAC",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 449-1230",
+      "phoneDigits": "7274491230",
+      "email": "",
+      "website": "http://www.bakerdist.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-91",
+      "company": "Action Air Conditioning & Refrigeration",
+      "trade": "HVAC",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 365-8461",
+      "phoneDigits": "7273658461",
+      "email": "",
+      "website": "http://actionacr.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-92",
+      "company": "Air Care Heating and Air Conditioning",
+      "trade": "HVAC",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 449-2699",
+      "phoneDigits": "7274492699",
+      "email": "",
+      "website": "https://www.clearwaterheatingandair.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-93",
+      "company": "Beach Front Air",
+      "trade": "HVAC",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 656-2585",
+      "phoneDigits": "7276562585",
+      "email": "",
+      "website": "http://www.beachfrontair.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-94",
+      "company": "Miesz Mechanical, Inc.",
+      "trade": "HVAC",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 946-5560",
+      "phoneDigits": "7279465560",
+      "email": "",
+      "website": "http://clearwatercooling.net/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-95",
+      "company": "Prime Heating & Cooling",
+      "trade": "HVAC",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 222-9369",
+      "phoneDigits": "7272229369",
+      "email": "",
+      "website": "http://www.primeheatandcool.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-96",
+      "company": "Taylor Heating & Air Conditioning",
+      "trade": "HVAC",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 443-0790",
+      "phoneDigits": "7274430790",
+      "email": "",
+      "website": "http://www.taylorac.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-97",
+      "company": "Happy Air HVAC Inc",
+      "trade": "HVAC",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 758-3888",
+      "phoneDigits": "7277583888",
+      "email": "",
+      "website": "https://www.happyairfl.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-98",
+      "company": "Best Services Inc",
+      "trade": "HVAC",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 773-0151",
+      "phoneDigits": "7277730151",
+      "email": "",
+      "website": "http://www.thebestac.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-99",
+      "company": "Sunrise Heat and Air",
+      "trade": "HVAC",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 334-1252",
+      "phoneDigits": "7273341252",
+      "email": "",
+      "website": "http://bluecollar-hvac.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-100",
+      "company": "Eco Air Conditioning & Refrigeration - HVAC Contractor and Repair",
+      "trade": "HVAC",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 334-7252",
+      "phoneDigits": "7273347252",
+      "email": "",
+      "website": "https://ecoair-refrigeration.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-101",
+      "company": "VIP Locksmith Services",
+      "trade": "Locksmith",
+      "city": "Palm Harbor, FL",
+      "owner": "",
+      "phone": "(727) 888-4001",
+      "phoneDigits": "7278884001",
+      "email": "",
+      "website": "https://www.viplocksmithtampa.com/",
+      "reviews": {
+        "count": 17,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "qualifier",
+      "fit": 80,
+      "qualification": {
+        "verdict": "QUALIFIED",
+        "score": 80,
+        "reasons": [],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-102",
+      "company": "Affordable Lock & Security Solutions",
+      "trade": "Locksmith",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 689-5979",
+      "phoneDigits": "8136895979",
+      "email": "",
+      "website": "https://affordablelock.com/brandon-fl/",
+      "reviews": {
+        "count": 1,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-103",
+      "company": "Bayfront Central",
+      "trade": "Locksmith",
+      "city": "St Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 821-3882",
+      "phoneDigits": "7278213882",
+      "email": "",
+      "website": "https://bayfrontcentral.com/",
+      "reviews": {
+        "count": 2,
+        "rating": 3
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "LOW_REVIEW_COUNT",
+          "LOW_RATING"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: LOW_REVIEW_COUNT, LOW_RATING. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-104",
+      "company": "Anderson Safe & Lock Company",
+      "trade": "Locksmith",
+      "city": "St. Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 822-4691",
+      "phoneDigits": "7278224691",
+      "email": "",
+      "website": "https://andersonsafe.com/",
+      "reviews": {
+        "count": 1,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-105",
+      "company": "Security Lock & Safe",
+      "trade": "Locksmith",
+      "city": "St Petersburg, FL",
+      "owner": "",
+      "phone": "(727) 384-2022",
+      "phoneDigits": "7273842022",
+      "email": "",
+      "website": "http://securitylockandsafe.com/",
+      "reviews": {
+        "count": 1,
+        "rating": 5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-106",
+      "company": "We Do Locksmith",
+      "trade": "Locksmith",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(813) 760-1060",
+      "phoneDigits": "8137601060",
+      "email": "",
+      "website": "https://wedo-locksmith.com/",
+      "reviews": {
+        "count": 8,
+        "rating": 4.5
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 65,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 65,
+        "reasons": [
+          "LOW_REVIEW_COUNT"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 65/100, reasons: LOW_REVIEW_COUNT. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-107",
+      "company": "Integrity Locksmith",
+      "trade": "Locksmith",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 571-3975",
+      "phoneDigits": "8135713975",
+      "email": "",
+      "website": "https://theintegritylock.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-108",
+      "company": "KeyMe Locksmiths",
+      "trade": "Locksmith",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 945-8390",
+      "phoneDigits": "8139458390",
+      "email": "",
+      "website": "https://key.me/partners/walmart/kiosks/florida/brandon/brandon/locksmith-key-copy-brandon-walmart-33511-florida",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-109",
+      "company": "KeyMe Locksmiths",
+      "trade": "Locksmith",
+      "city": "Seffner, FL",
+      "owner": "",
+      "phone": "(813) 692-4965",
+      "phoneDigits": "8136924965",
+      "email": "",
+      "website": "https://key.me/partners/walmart/kiosks/florida/seffner/seffner/locksmith-key-copy-seffner-walmart-33584-florida",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-110",
+      "company": "KeyMe Locksmiths",
+      "trade": "Locksmith",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 491-9955",
+      "phoneDigits": "8134919955",
+      "email": "",
+      "website": "https://www.key.me/kiosks/florida/brandon/brandon/locksmith-key-copy-brandon-neighborhood-market-33511-florida",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-111",
+      "company": "KeyMe Locksmiths",
+      "trade": "Locksmith",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 547-4823",
+      "phoneDigits": "8135474823",
+      "email": "",
+      "website": "https://www.key.me/kiosks/florida/brandon/brandon/locksmith-key-copy-brandon-sam-s-club-33511-florida",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-112",
+      "company": "Minute Key",
+      "trade": "Locksmith",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(231) 201-9707",
+      "phoneDigits": "2312019707",
+      "email": "",
+      "website": "https://www.minutekey.com/key-services/florida/brandon/locksmith-key-copy-duplication-1515-east-brandon-blvd-/14378/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-113",
+      "company": "KeyMe Locksmiths",
+      "trade": "Locksmith",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 213-4855",
+      "phoneDigits": "8132134855",
+      "email": "",
+      "website": "https://key.me/partners/walmart/kiosks/florida/brandon/brandon/locksmith-key-maker-brandon-walmart-33511-florida",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-114",
+      "company": "Key Center at The Home Depot",
+      "trade": "Locksmith",
+      "city": "Brandon, FL",
+      "owner": "",
+      "phone": "(813) 655-3871",
+      "phoneDigits": "8136553871",
+      "email": "",
+      "website": "https://www.homedepot.com/l/East-Brandon/FL/Brandon/33511/6305",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-115",
+      "company": "Keys Now",
+      "trade": "Locksmith",
+      "city": "Tampa, FL",
+      "owner": "",
+      "phone": "(656) 250-6822",
+      "phoneDigits": "6562506822",
+      "email": "",
+      "website": "https://keysnowlocksmith.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-116",
+      "company": "Alvarez Professional Locksmiths and Camera Security Systems",
+      "trade": "Locksmith",
+      "city": "Valrico, FL",
+      "owner": "",
+      "phone": "(813) 294-1470",
+      "phoneDigits": "8132941470",
+      "email": "",
+      "website": "http://www.lockpro1.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-117",
+      "company": "Wizard Safe and Lock",
+      "trade": "Locksmith",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 443-1748",
+      "phoneDigits": "7274431748",
+      "email": "",
+      "website": "http://www.wizardsafeandlock.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-118",
+      "company": "Locksmith of Safety Harbor, LLC",
+      "trade": "Locksmith",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 729-2684",
+      "phoneDigits": "7277292684",
+      "email": "",
+      "website": "https://www.locksmith34695.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-119",
+      "company": "KeyMe Locksmiths",
+      "trade": "Locksmith",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 855-6404",
+      "phoneDigits": "7278556404",
+      "email": "",
+      "website": "https://key.me/kiosks/florida/clearwater/clearwater/locksmith-key-copy-clearwater-neighborhood-market-33765-florida",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-120",
+      "company": "KeyMe Locksmiths",
+      "trade": "Locksmith",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 788-5418",
+      "phoneDigits": "7277885418",
+      "email": "",
+      "website": "https://www.key.me/kiosks/florida/clearwater/clearwater/locksmith-key-copy-clearwater-neighborhood-market-33755-florida",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-121",
+      "company": "KeyMe Locksmiths",
+      "trade": "Locksmith",
+      "city": "Largo, FL",
+      "owner": "",
+      "phone": "(727) 605-7968",
+      "phoneDigits": "7276057968",
+      "email": "",
+      "website": "https://key.me/partners/walmart/kiosks/florida/largo/largo/locksmith-copy-keys-largo-walmart-33770-florida",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-122",
+      "company": "Affordable Signature Locksmith",
+      "trade": "Locksmith",
+      "city": "Dunedin, FL",
+      "owner": "",
+      "phone": "(727) 474-0254",
+      "phoneDigits": "7274740254",
+      "email": "",
+      "website": "https://valuesignaturelocksmith.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-123",
+      "company": "Infinity Locksmith Clearwater",
+      "trade": "Locksmith",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 607-6618",
+      "phoneDigits": "7276076618",
+      "email": "",
+      "website": "https://infinity-locksmith.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-124",
+      "company": "Affordable Lock & Security Solutions",
+      "trade": "Locksmith",
+      "city": "Clearwater, FL",
+      "owner": "",
+      "phone": "(727) 786-8191",
+      "phoneDigits": "7277868191",
+      "email": "",
+      "website": "https://affordablelock.com/clearwater-fl/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
+        }
+      ]
+    },
+    {
+      "id": "p1796530843808-125",
+      "company": "Pop-A-Lock",
+      "trade": "Locksmith",
+      "city": "Safety Harbor, FL",
+      "owner": "",
+      "phone": "(727) 416-1014",
+      "phoneDigits": "7274161014",
+      "email": "",
+      "website": "http://www.popalockclearwater.com/",
+      "reviews": {
+        "count": null,
+        "rating": null
+      },
+      "flags": [
+        "MISSING_EMAIL",
+        "MISSING_OWNER",
+        "MISSING_REVIEWS"
+      ],
+      "source": "import",
+      "stage": "prospector",
+      "fit": 50,
+      "qualification": {
+        "verdict": "NOT-A-FIT",
+        "score": 50,
+        "reasons": [
+          "NO_REVIEW_DATA"
+        ],
+        "targetTrade": "",
+        "targetTerritory": "",
+        "rules": {
+          "requirePhone": true,
+          "minReviewCount": 10,
+          "minRating": 4,
+          "minScore": 60
+        },
+        "at": "2026-12-06T04:20:46.049Z"
+      },
+      "log": [
+        {
+          "at": "2026-12-06T04:20:43.808Z",
+          "agent": "prospector",
+          "note": "Imported by Prospector (source: list import). Flags: MISSING_EMAIL, MISSING_OWNER, MISSING_REVIEWS."
+        },
+        {
+          "at": "2026-12-06T04:20:46.049Z",
+          "agent": "qualifier",
+          "note": "NOT-A-FIT by Qualifier — score 50/100, reasons: NO_REVIEW_DATA. Stays at Prospector stage."
         }
       ]
     }
