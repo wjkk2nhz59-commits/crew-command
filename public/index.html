@@ -132,9 +132,21 @@ async function load(){
   document.getElementById('agents').innerHTML = AGENTS.map(x=>`
     <div class="card"><h3><span class="num">${x.order}</span>${x.name}</h3>
     <p class="job">${x.job}</p>
-    <p class="meta"><b>In:</b> ${x.inputs.join(', ')}<br/><b>Out:</b> ${x.outputs.join(', ')}<br/><b>Channels:</b> ${x.channels.join(' · ')}</p></div>`).join('');
+    <p class="meta"><b>In:</b> ${x.inputs.join(', ')}<br/><b>Out:</b> ${x.outputs.join(', ')}<br/><b>Channels:</b> ${x.channels.join(' · ')}</p>${x.id==='activation'?'<p class="meta" id="ghlStatus">GoHighLevel: checking…</p>':''}</div>`).join('');
   document.getElementById('clientStations').textContent = CLIENT.join('  →  ');
   renderBoard();
+  loadGhlStatus();
+}
+// Station 6 — GoHighLevel connection state on the Activation card
+async function loadGhlStatus(){
+  const el = document.getElementById('ghlStatus');
+  if(!el) return;
+  try{
+    const g = await (await fetch('/api/activation/ghl-status')).json();
+    el.innerHTML = g.connected
+      ? `<b>GoHighLevel:</b> <span style="color:var(--accent2)">● Connected</span> — ${g.locationName || g.locationId} · ${g.contactsCount ?? '—'} contacts`
+      : `<b>GoHighLevel:</b> Not connected — ${g.reason || 'unavailable'}`;
+  }catch(e){ el.textContent = 'GoHighLevel: status unavailable'; }
 }
 async function renderBoard(){
   const s = await (await fetch('/api/state')).json();
