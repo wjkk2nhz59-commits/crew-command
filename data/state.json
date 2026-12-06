@@ -39943,5 +39943,375 @@
     "emailsLandedBaseline": 23,
     "emailRepliesBaseline": 0,
     "note": "Baseline that killed email-only outreach: 25 sent, 23 landed, 0 replies (PRINT, SiteShift send log, Dec 2026)."
+  },
+  "outreach": {
+    "templates": [
+      {
+        "id": "call-script-v1",
+        "channel": "call",
+        "name": "Cold call script v1",
+        "subject": null,
+        "body": "OPENING: \"Hi, is this {{owner}} over at {{company}}? Hey, this is the SiteShift crew. So I work with {{trade}} companies around {{city}}, and it's really one thing we fix — the calls that just ring out while your crew's on a job. Something like a quarter to half the calls local service companies get never get answered (ESTIMATE), and most of those folks don't leave a message — they just dial the next company. So we built a crew of AI agents that answers every call, qualifies the job, and books it — and we actually made a quick demo with {{company}}'s own name and numbers, so you can see how it works. All I'm asking is let me send you that demo. If it's not for you, just say the word and we're done — no follow-up calls, promise. IF ASKED IF YOU ARE AI: answer honestly — yes, an AI assistant, part of the same crew the demo shows. IF NO: thank them, end the call, mark a hard no — never call again.\"",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.578Z",
+        "updatedAt": "2026-12-06T14:14:45.578Z"
+      },
+      {
+        "id": "text-intro-v1",
+        "channel": "text",
+        "name": "Intro text v1",
+        "subject": null,
+        "body": "Hi {{owner}}, this is the SiteShift crew — just tried {{company}}. We help {{trade}} companies catch the calls that ring out on the job. We made a 1-minute demo with {{company}}'s own name/numbers showing the crew answering and booking. Want me to send it? Reply STOP to end.",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "email-intro-v1",
+        "channel": "email",
+        "name": "Intro email v1",
+        "subject": "{{company}} — the calls that ring out",
+        "body": "Hi {{owner}},\n\nTried calling {{company}} earlier — figured your crew was out on a job, which is exactly the problem we fix.\n\nLocal service companies miss a quarter to half their calls (ESTIMATE), and most unanswered callers dial a competitor instead of leaving a message. Our crew of AI agents answers every call in your name, qualifies the caller, books the job, and follows up — one agent per job, chained together.\n\nWe built a short demo on {{company}}'s own name and numbers. Reply and I'll send it over. If it's not a fit, say so and you won't hear from us again.\n\n— SiteShift crew",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "text-bump-v1",
+        "channel": "text",
+        "name": "Bump text v1",
+        "subject": null,
+        "body": "{{owner}}, quick bump from the SiteShift crew — the {{company}} demo is still sitting here. 1 minute, your own numbers. Send it? Reply STOP to end.",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "call-followup-v1",
+        "channel": "call",
+        "name": "Follow-up call script v1",
+        "subject": null,
+        "body": "OPENING: \"Hey {{owner}}, it's the SiteShift crew again — just following up the once on that {{company}} demo I mentioned. It's your own name, your own numbers — the crew picking up a call and booking the job. Worth a quick look? If yeah, I'll send it right now. If not, no worries — this is the last call, I'll close the file. IF ASKED IF YOU ARE AI: answer honestly — yes, an AI assistant. IF NO: thank them, end the call, mark a hard no — never call again.\"",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "setter-nudge-text-v1",
+        "channel": "text",
+        "name": "Setter nudge text v1 (demo ready)",
+        "subject": null,
+        "body": "Hi {{owner}} — your {{company}} demo is ready. 1 minute, your own numbers: the crew answering in {{company}}'s name and booking the job. Take a look, then grab a time on the page and we'll walk through it together. Reply STOP to end.",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "setter-nudge-email-v1",
+        "channel": "email",
+        "name": "Setter nudge email v1 (demo + booking)",
+        "subject": "{{company}} — your demo is waiting",
+        "body": "Hi {{owner}},\n\nYou asked to see it, so here it is: a 1-minute demo built on {{company}}'s own name and numbers — the crew answering a call in your name, qualifying the job, and booking it where you can watch the handoff happen.\n\nEvery figure in it that comes from an assumption is labeled ESTIMATE, and the numbers from your own record are labeled PRINT. Argue with the assumptions all you like — that's what they're there for.\n\nWhen you've seen it, pick a closing-call time right on the demo page and we'll talk it through.\n\n— SiteShift crew",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "setter-nudge-call-v1",
+        "channel": "call",
+        "name": "Setter nudge call script v1",
+        "subject": null,
+        "body": "OPENING: \"Hey {{owner}}, it's the SiteShift crew — you'd replied about the {{company}} demo, so I figured I'd get it in front of you. It's about a minute — your name, your numbers, our crew picking up a call and booking a job, and you can watch the handoff happen. Can I shoot it over to this number right now? And while you're looking, let's grab a short closing call — I'll hold a time for you. IF ASKED IF YOU ARE AI: answer honestly — yes, an AI assistant, part of the same crew the demo shows. IF NO: thank them, end the call — the Follow-Up Agent owns any later touch, not this agent.\"",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "objection-price-v1",
+        "channel": "call",
+        "name": "Objection answer — price (Closing Agent)",
+        "subject": null,
+        "body": "ANSWER (price): \"It's nineteen ninety-nine to set it up, and three ninety-nine a month after that. And that's the number — it's not a starting point, there's no haggling built into it, and it's the same flat price every company your size pays. It's not going up, and I can't bring it down — that's the final figure. And honestly, what it's got to beat isn't somebody else's quote — it's the calls {{company}} is missing right now, which your own demo already priced out on your own numbers. If it doesn't work for you, just say so — I'll close the file, no hard feelings, no follow-up calls.\"",
+        "objectionKey": "price",
+        "triggers": [
+          "too expensive",
+          "price",
+          "cost",
+          "cheaper",
+          "discount",
+          "lower"
+        ],
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "objection-think-v1",
+        "channel": "call",
+        "name": "Objection answer — \"need to think about it\" (Closing Agent)",
+        "subject": null,
+        "body": "ANSWER (think about it): \"Yeah, take your time — really. The demo's staying up, and it's your own numbers on it, so start there. Two quick things while you're thinking it over: the price is flat, it's not changing either way, and nothing starts until your ACH actually posts — so thinking it over costs you nothing and commits you to nothing. I'll check back just the once, on whatever day we agree on right now. And if it's a no then, it's a no — one gracious close and we're done.\"",
+        "objectionKey": "think",
+        "triggers": [
+          "think about it",
+          "think it over",
+          "sleep on it",
+          "not sure"
+        ],
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "objection-send-info-v1",
+        "channel": "call",
+        "name": "Objection answer — \"send me info\" (Closing Agent)",
+        "subject": null,
+        "body": "ANSWER (send me info): \"Honestly? The demo kinda is the info — it's a minute long, it's {{company}}'s own name and numbers, and you've already seen it. A brochure would just be our numbers about somebody else's business. Everything else lives in the agreement itself — the flat price, the terms, the ACH instructions. If you want, I'll walk the agreement with you line by line right now — that's the real info. If not, no problem — I'll mark it a not-yet and check back the once.\"",
+        "objectionKey": "send-info",
+        "triggers": [
+          "send me info",
+          "send information",
+          "email me",
+          "send me something"
+        ],
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "objection-robot-v1",
+        "channel": "call",
+        "name": "Objection answer — \"are you a robot / AI?\" (Closing Agent)",
+        "subject": null,
+        "body": "ANSWER (are you AI): \"Ha — yeah, I am. I'm an AI agent, the closing agent in the same crew your demo showed you. Which, honestly, is kind of the point — the crew that'd answer {{company}}'s calls is the crew you've been talking to. I stick to approved answers and a flat price, and I don't make stuff up — if you ask me something I'm not approved to answer, I'll just tell you that and get it routed.\"",
+        "objectionKey": "robot",
+        "triggers": [
+          "robot",
+          "are you ai",
+          "are you a computer",
+          "real person",
+          "bot"
+        ],
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "objection-spouse-v1",
+        "channel": "call",
+        "name": "Objection answer — spouse / partner (Closing Agent)",
+        "subject": null,
+        "body": "ANSWER (spouse/partner): \"Oh, definitely bring them in — a decision like this, both of you should be comfortable with it. The demo's still up and it's {{company}}'s own numbers, so they can see exactly what you saw. Let's book one short call with everybody on it and I'll walk the agreement line by line. And the price'll be the same on that call — flat, no expiring offer or any of that.\"",
+        "objectionKey": "spouse",
+        "triggers": [
+          "spouse",
+          "wife",
+          "husband",
+          "partner",
+          "business partner",
+          "ask my"
+        ],
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "objection-timing-v1",
+        "channel": "call",
+        "name": "Objection answer — timing / not now (Closing Agent)",
+        "subject": null,
+        "body": "ANSWER (timing): \"Totally get it — and the way it's set up actually protects you on timing: nothing starts, and the 48-hour clock doesn't even run, until your ACH is verified posted. Signing just locks in the flat price and your spot in line — the work starts when the payment posts, on the schedule we write into the agreement. And if even that's too soon, I'll mark it a not-yet with a date you pick, and the Follow-Up Agent checks back once on that date — not a day before.\"",
+        "objectionKey": "timing",
+        "triggers": [
+          "not now",
+          "bad time",
+          "busy",
+          "later",
+          "next month",
+          "timing"
+        ],
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-noresponse-text-v1",
+        "channel": "text",
+        "name": "Follow-up text v1 — no response (day 3)",
+        "subject": null,
+        "body": "Hi {{owner}} — SiteShift crew, one quiet follow-up. The 1-minute {{company}} demo (your own name and numbers, the crew answering and booking) is still here if you want it. Reply YES and I'll send it; reply STOP and we're done for good.",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-noresponse-email-v1",
+        "channel": "email",
+        "name": "Follow-up email v1 — no response (day 7)",
+        "subject": "{{company}} — still holding your demo",
+        "body": "Hi {{owner}},\n\nNo pressure at all — just closing the loop properly. We built a short demo on {{company}}'s own name and numbers: our crew of AI agents answering a call in your name, qualifying the job, and booking it.\n\nSay the word and I'll send it. Say no and I'll close the file — no more touches either way.\n\n— SiteShift crew",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-noresponse-text2-v1",
+        "channel": "text",
+        "name": "Follow-up text v2 — no response (day 14)",
+        "subject": null,
+        "body": "{{owner}}, nearly done from the SiteShift crew — one more after this, then we fade out. If missed calls at {{company}} aren't a problem, ignore this. If they are, the demo takes 1 minute. Reply STOP to end.",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-noresponse-call-v1",
+        "channel": "call",
+        "name": "Follow-up call script v1 — no response (day 30)",
+        "subject": null,
+        "body": "OPENING: \"Hey {{owner}}, it's the SiteShift crew — this is our last scheduled call about the {{company}} demo. It's a minute long, your own numbers, the crew answering in your name and booking a job. Worth me sending it? If yeah, it's on its way. If not, I'll close the file today and you won't hear from us again. IF ASKED IF YOU ARE AI: answer honestly — yes, an AI assistant. IF NO: thank them, end the call, mark a hard no.\"",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-viewed-text-v1",
+        "channel": "text",
+        "name": "Follow-up text v1 — viewed, no book (day 1)",
+        "subject": null,
+        "body": "Hi {{owner}} — saw you took a look at the {{company}} demo. The next step is one short closing call where we walk the agreement line by line. Want me to hold a time? Reply STOP to end.",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-viewed-email-v1",
+        "channel": "email",
+        "name": "Follow-up email v1 — viewed, no book (day 3)",
+        "subject": "{{company}} — the demo you watched, and the one step after it",
+        "body": "Hi {{owner}},\n\nYou watched the {{company}} demo — so you've seen the crew answer in your name and book the job on your own numbers. What's left is a short closing call: the flat price, the terms, the agreement walked through line by line, nothing else.\n\nReply with a time that suits you and I'll hold it. Not for you? Say so and I'll close the file graciously.\n\n— SiteShift crew",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-viewed-call-v1",
+        "channel": "call",
+        "name": "Follow-up call script v1 — viewed, no book (day 7)",
+        "subject": null,
+        "body": "OPENING: \"Hey {{owner}}, it's the SiteShift crew — you checked out the {{company}} demo last week, so I'm just checking in the once. The closing call's short — flat price, terms, the agreement line by line, that's it. Want to book it? And if it's a no, just say so — I'll close the file, no hard feelings. IF ASKED IF YOU ARE AI: answer honestly — yes, an AI assistant, part of the crew the demo showed.\"",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-notyet-text-v1",
+        "channel": "text",
+        "name": "Follow-up text v1 — not yet (on the agreed re-touch date)",
+        "subject": null,
+        "body": "Hi {{owner}} — SiteShift crew, checking back on the day we agreed, as promised. The {{company}} demo is still up and the flat price hasn't moved. Ready for the short closing call, or should we set a new date? Reply STOP to end.",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-notyet-email-v1",
+        "channel": "email",
+        "name": "Follow-up email v1 — not yet (+14 days)",
+        "subject": "{{company}} — checking back, as agreed",
+        "body": "Hi {{owner}},\n\nAs promised on our closing call, I'm checking back once. Nothing has changed on our side: the same flat price, the same terms, and nothing starts until an ACH is verified posted.\n\nIf the timing works now, reply and we'll book the short call. If not, tell me a better date — or tell me no, and I'll close the file.\n\n— SiteShift crew",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-notyet-call-v1",
+        "channel": "call",
+        "name": "Follow-up call script v1 — not yet (+30 days)",
+        "subject": null,
+        "body": "OPENING: \"Hey {{owner}}, it's the SiteShift crew — this is that check-back we agreed on. The {{company}} demo's still up, still your own numbers, and the price is the same flat number as before. Is now a good time for that short closing call? If yeah, we'll book it. If not, I'll close the file today — no hard feelings, no more calls. IF ASKED IF YOU ARE AI: answer honestly — yes, an AI assistant.\"",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-noshow-text-v1",
+        "channel": "text",
+        "name": "Follow-up text v1 — no-show (day 1)",
+        "subject": null,
+        "body": "Hi {{owner}} — we had a closing call booked for {{company}} and missed each other. No harm done. Want me to hold a new time? Reply with a better one, or STOP to end.",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-noshow-email-v1",
+        "channel": "email",
+        "name": "Follow-up email v1 — no-show (day 3)",
+        "subject": "{{company}} — rebooking the closing call",
+        "body": "Hi {{owner}},\n\nWe missed the closing call we had booked — these things happen on a job site. The offer stands exactly as it was: flat price, agreement walked through line by line, nothing starts until an ACH posts.\n\nReply with a time that suits you better and I'll rebook it. If you've decided against it, just say so and I'll close the file.\n\n— SiteShift crew",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-noshow-call-v1",
+        "channel": "call",
+        "name": "Follow-up call script v1 — no-show (day 7)",
+        "subject": null,
+        "body": "OPENING: \"Hey {{owner}}, it's the SiteShift crew — looks like we missed each other on our closing call, so I figured I'd do the polite thing and ask the once: want to rebook it? Same short call, same flat price. If yeah, I'll hold a time right now. If not, I'll close the {{company}} file today. IF ASKED IF YOU ARE AI: answer honestly — yes, an AI assistant.\"",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      },
+      {
+        "id": "followup-exit-text-v1",
+        "channel": "text",
+        "name": "Follow-up EXIT text v1 — the one gracious exit (permanent)",
+        "subject": null,
+        "body": "Hi {{owner}} — SiteShift crew, closing the {{company}} file as promised. Thank you for your time; we won't contact you again. If missed calls ever become a problem down the road, you know where to find us. All the best.",
+        "status": "APPROVED",
+        "approvedAt": "2026-12-06T14:14:45.608Z",
+        "updatedAt": "2026-12-06T14:14:45.608Z"
+      }
+    ],
+    "log": [],
+    "seq": 0
+  },
+  "demo": {
+    "responses": [],
+    "views": [],
+    "bookings": [],
+    "availability": [
+      {
+        "id": "slot-1",
+        "at": "2026-12-08T15:00:00.000Z",
+        "label": "Dec 8 — 10:00 AM ET"
+      },
+      {
+        "id": "slot-2",
+        "at": "2026-12-08T20:00:00.000Z",
+        "label": "Dec 8 — 3:00 PM ET"
+      },
+      {
+        "id": "slot-3",
+        "at": "2026-12-09T15:00:00.000Z",
+        "label": "Dec 9 — 10:00 AM ET"
+      },
+      {
+        "id": "slot-4",
+        "at": "2026-12-09T20:00:00.000Z",
+        "label": "Dec 9 — 3:00 PM ET"
+      }
+    ],
+    "seq": 0
+  },
+  "closing": {
+    "sessions": [],
+    "seq": 0
+  },
+  "followup": {
+    "seq": 0
   }
 }
