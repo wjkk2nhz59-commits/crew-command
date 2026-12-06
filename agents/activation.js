@@ -93,13 +93,250 @@ const paymentVerifier = {
 // PROVISIONERS — adapter interface. The provisioning TARGET is pluggable:
 //   - ownHub:      the working default. Writes the client's crew config
 //                  into Crew Command's own store.
-//   - goHighLevel: a documented STUB. The hub decision (blueprint §3:
-//                  GHL-first vs own-stack-first) is NOT stamped by James,
-//                  so this provisioner is presentable:false and refuses
-//                  every call. Nothing is signed up for, purchased, or
-//                  called. When/if James stamps GHL, the implementation
-//                  follows the snapshot plan in the comment on the stub.
+//   - goHighLevel: REAL — plugged in 2026-12-06. James stamped GHL as
+//                  client-side plumbing at Station 6 (2026-12-05) and
+//                  ordered the plug-in finished (2026-12-06). It provisions
+//                  the client's crew into GoHighLevel through the GHL API
+//                  v2 with a Private Integration token read ONLY from the
+//                  environment (GHL_API_TOKEN + GHL_LOCATION_ID — Railway
+//                  environment variables in production; never hard-coded,
+//                  never stored in code, tests, or state). When those are
+//                  unset, the provisioner reports itself unavailable with
+//                  a clear reason and refuses cleanly — it never throws
+//                  and never fabricates a provisioning result.
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// GOHIGHLEVEL — API v2 (services.leadconnectorhq.com), Private Integration
+// token. Config is read LAZILY from the environment on every call, so the
+// running app picks up Railway env vars and tests can toggle them.
+// All HTTP goes through ONE adapter (ghlTransport): the default uses fetch;
+// tests inject a fake via setGhlTransport, or point GHL_API_BASE_URL at a
+// local fake server. No other code in this module touches the network.
+// ---------------------------------------------------------------------------
+
+const GHL_DEFAULT_BASE_URL = 'https://services.leadconnectorhq.com';
+const GHL_API_VERSION = '2021-07-28';
+// The crew pipeline inside GHL: its stages ARE the 7 client stations.
+const GHL_PIPELINE_NAME = 'Client Front-Office Crew';
+
+function ghlConfig() {
+  const token = process.env.GHL_API_TOKEN || '';
+  const locationId = process.env.GHL_LOCATION_ID || '';
+  const baseUrl = (process.env.GHL_API_BASE_URL || GHL_DEFAULT_BASE_URL).replace(/\/+$/, '');
+  const missing = [];
+  if (!token) missing.push('GHL_API_TOKEN');
+  if (!locationId) missing.push('GHL_LOCATION_ID');
+  return {
+    token,
+    locationId,
+    baseUrl,
+    configured: missing.length === 0,
+    missing,
+    reason: missing.length
+      ? `${missing.join(' and ')} not set in the environment — GoHighLevel is not plugged in. Set them (Railway environment variables) and this provisioner becomes available.`
+      : null,
+  };
+}
+
+let ghlTransportOverride = null;
+function setGhlTransport(fn) {
+  ghlTransportOverride = typeof fn === 'function' ? fn : null;
+}
+
+async function defaultGhlTransport({ method, path, body }) {
+  const cfg = ghlConfig();
+  const res = await fetch(cfg.baseUrl + path, {
+    method,
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      Version: GHL_API_VERSION,
+      Accept: 'application/json',
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch { /* non-JSON error body */ }
+  return { status: res.status, json };
+}
+
+function ghlStepError(step, status, detail) {
+  const e = new Error(detail || 'no detail returned');
+  e.step = step;
+  e.status = status;
+  return e;
+}
+
+// One GHL API call through the adapter. Throws a step-tagged error on any
+// transport failure or non-2xx response; callers convert it to a clean
+// refusal/result — errors never escape as exceptions past this module's
+// public functions.
+async function ghlCall(step, method, path, body) {
+  const transport = ghlTransportOverride || defaultGhlTransport;
+  let r;
+  try {
+    r = await transport({ method, path, body });
+  } catch (e) {
+    throw ghlStepError(step, 0, `transport error: ${e.message}`);
+  }
+  if (!r || r.status < 200 || r.status >= 300) {
+    const detail = r && r.json && (r.json.message || r.json.error);
+    throw ghlStepError(step, r ? r.status : 0, detail || `HTTP ${r ? r.status : 'no response'}`);
+  }
+  return r.json || {};
+}
+
+// Connection check — validates the token against the live GHL API by
+// reading OUR location and the contacts count in it. Returns a plain
+// result object in every case; never throws, never fabricates.
+async function checkGhlConnection() {
+  const cfg = ghlConfig();
+  if (!cfg.configured) return { connected: false, configured: false, reason: cfg.reason };
+  try {
+    const loc = await ghlCall('validate location', 'GET', `/locations/${encodeURIComponent(cfg.locationId)}`);
+    const locationName = (loc.location && loc.location.name) || loc.name || null;
+    const contacts = await ghlCall('contacts count', 'GET', `/contacts/?locationId=${encodeURIComponent(cfg.locationId)}&limit=1`);
+    let contactsCount = null;
+    if (contacts.meta && typeof contacts.meta.total === 'number') contactsCount = contacts.meta.total;
+    else if (Array.isArray(contacts.contacts)) contactsCount = contacts.contacts.length;
+    return { connected: true, configured: true, locationId: cfg.locationId, locationName, contactsCount };
+  } catch (e) {
+    return { connected: false, configured: true, reason: `GoHighLevel API check failed at step '${e.step || 'unknown'}' (HTTP ${e.status || 'n/a'}): ${e.message}` };
+  }
+}
+
+async function getGhlStatus() {
+  const check = await checkGhlConnection();
+  const p = provisioners.goHighLevel;
+  return {
+    ...check,
+    provisioner: { id: p.id, name: p.name, presentable: p.presentable, available: p.available, stamp: p.stamp },
+  };
+}
+
+// The provisioning note written onto the client's GHL contact: the full
+// crew settings from onboarding, in the open. The snapshot's calendar /
+// review-request / missed-call text-back / owner-notification workflows
+// consume exactly these values (snapshot plan, step 2).
+function ghlProvisioningNote(crewConfig) {
+  const byId = {};
+  for (const s of crewConfig.stations) byId[s.id] = s.settings || {};
+  const fmt = (v) => (v === null || v === undefined || v === '' ? '—' : (typeof v === 'object' ? JSON.stringify(v) : String(v)));
+  return [
+    `Front-office crew provisioned by Crew Command (Station 6 — Activation) for ${crewConfig.company}.`,
+    `Crew chain: ${crewConfig.stations.map((s) => s.name).join(' -> ')}. Opportunity opened at the Answer stage of the "${GHL_PIPELINE_NAME}" pipeline.`,
+    `Service area: ${fmt(byId.qualify && byId.qualify.serviceArea)}`,
+    `Hours: ${fmt(byId.answer && byId.answer.hours)}`,
+    `Job types: ${fmt(byId.qualify && byId.qualify.jobTypes)}`,
+    `Booking rules (client calendar, from the crew snapshot): ${fmt(byId.book && byId.book.bookingRules)}`,
+    `Review links (review-request workflow points here): ${fmt(byId.review && byId.review.reviewLinks)}`,
+    'Missed-call text-back: ON (snapshot workflow).',
+    `Owner notifications: ${fmt(byId.answer && byId.answer.ownerNotifications)}`,
+    'Voice stays on Vapi (Sarah\'s stack), wired into this account — GHL does not replace Vapi.',
+  ].join('\n');
+}
+
+// The real GHL provisioning run, following the snapshot plan:
+//   1. Validate the token against OUR GHL location.
+//   2. Create the client as a CONTACT in our location (the record the
+//      snapshot's workflows act on), tagged as a crew client.
+//   3. Find the crew pipeline — its stages are the 7 client stations —
+//      or create it from those stages.
+//   4. Open an OPPORTUNITY for the client at the Answer stage.
+//   5. Write the provisioning NOTE (full crew settings) onto the contact.
+// Per-client values come from the SAME hub-neutral crewConfig record
+// buildCrewConfig produces — consumed unchanged, per the plan (step 3).
+async function provisionViaGhl(state, prospect) {
+  const cfg = ghlConfig();
+  if (!cfg.configured) {
+    return {
+      error: 'PROVISIONER_NOT_AVAILABLE',
+      status: 400,
+      message: `GoHighLevel provisioner is not configured: ${cfg.reason} Nothing has been signed up for, purchased, or called. Use provisioners.ownHub, or set the environment variables.`,
+    };
+  }
+  try {
+    const pa = prospectActivation(state, prospect);
+    const crewConfig = buildCrewConfig(state, prospect);
+    const locId = cfg.locationId;
+
+    const loc = await ghlCall('validate location', 'GET', `/locations/${encodeURIComponent(locId)}`);
+    const locationName = (loc.location && loc.location.name) || loc.name || null;
+
+    const contactBody = {
+      locationId: locId,
+      companyName: crewConfig.company,
+      source: 'Crew Command — Station 6 Activation',
+      tags: ['crew-client', 'front-office-crew', ...(crewConfig.trade ? [String(crewConfig.trade).toLowerCase()] : [])],
+    };
+    if (prospect.phone) contactBody.phone = prospect.phone;
+    if (prospect.email) contactBody.email = prospect.email;
+    if (prospect.website) contactBody.website = prospect.website;
+    if (prospect.city) {
+      const parts = String(prospect.city).split(',').map((s) => s.trim());
+      if (parts[0]) contactBody.city = parts[0];
+      if (parts[1]) contactBody.state = parts[1];
+    }
+    const contactRes = await ghlCall('create contact', 'POST', '/contacts/', contactBody);
+    const contactId = contactRes.contact && contactRes.contact.id;
+    if (!contactId) throw ghlStepError('create contact', 200, 'GHL response carried no contact id.');
+
+    const pipes = await ghlCall('list pipelines', 'GET', `/opportunities/pipelines?locationId=${encodeURIComponent(locId)}`);
+    let pipeline = (pipes.pipelines || []).find((p) => p.name === GHL_PIPELINE_NAME) || null;
+    let pipelineCreated = false;
+    if (!pipeline) {
+      const created = await ghlCall('create pipeline', 'POST', '/opportunities/pipelines', {
+        locationId: locId,
+        name: GHL_PIPELINE_NAME,
+        stages: CLIENT_STATIONS.map((name, i) => ({ name, position: i })),
+      });
+      pipeline = created.pipeline || null;
+      pipelineCreated = true;
+      if (!pipeline || !pipeline.id) throw ghlStepError('create pipeline', 200, 'GHL response carried no pipeline.');
+    }
+    const stages = Array.isArray(pipeline.stages) ? pipeline.stages : [];
+    const answerStage = stages.find((s) => s.name === 'Answer') || stages[0];
+    if (!answerStage) throw ghlStepError('create pipeline', 200, 'Crew pipeline has no stages.');
+
+    const oppRes = await ghlCall('create opportunity', 'POST', '/opportunities/', {
+      locationId: locId,
+      pipelineId: pipeline.id,
+      pipelineStageId: answerStage.id,
+      contactId,
+      name: `${crewConfig.company} — Front-Office Crew`,
+      status: 'open',
+    });
+    const opportunityId = oppRes.opportunity && oppRes.opportunity.id;
+    if (!opportunityId) throw ghlStepError('create opportunity', 200, 'GHL response carried no opportunity id.');
+
+    await ghlCall('provisioning note', 'POST', `/contacts/${encodeURIComponent(contactId)}/notes`, {
+      body: ghlProvisioningNote(crewConfig),
+    });
+
+    crewConfig.provisioner = 'goHighLevel';
+    crewConfig.ghl = {
+      locationId: locId,
+      locationName,
+      contactId,
+      pipelineId: pipeline.id,
+      pipelineCreated,
+      opportunityId,
+      opportunityStage: answerStage.name,
+      stages: stages.map((s) => ({ id: s.id, name: s.name })),
+    };
+    pa.ghl = crewConfig.ghl;
+    pa.crewConfig = crewConfig;
+    return { crewConfig, ghl: crewConfig.ghl };
+  } catch (e) {
+    return {
+      error: 'GHL_PROVISION_FAILED',
+      status: 502,
+      message: `GoHighLevel provisioning failed at step '${e.step || 'unknown'}' (HTTP ${e.status || 'n/a'}): ${e.message}. The client was NOT marked active and nothing was stamped as provisioned; fix the cause and retry.`,
+    };
+  }
+}
 
 const provisioners = {
   ownHub: {
@@ -119,10 +356,17 @@ const provisioners = {
   goHighLevel: {
     id: 'goHighLevel',
     name: 'GoHighLevel sub-account (snapshot provisioning)',
-    presentable: false,
-    available: false,
-    stamp: 'UNSTAMPED — the hub decision (blueprint §3) has not been stamped by James. Do NOT sign up, purchase, or call GoHighLevel.',
-    // SNAPSHOT PROVISIONING PLAN (for the day James stamps GHL-first):
+    // Availability is DYNAMIC: presentable/available are true only while
+    // the Private Integration token + location id are in the environment.
+    get presentable() { return ghlConfig().configured; },
+    get available() { return ghlConfig().configured; },
+    get reason() { return ghlConfig().reason; },
+    get stamp() {
+      return ghlConfig().configured
+        ? 'STAMPED by James (GHL trial as client-side plumbing at Station 6, 2026-12-05; plug-in ordered finished 2026-12-06) — provisions client crews into GoHighLevel via the API; token read from the environment only, never hard-coded.'
+        : 'Not configured — GHL_API_TOKEN / GHL_LOCATION_ID are not set in the environment, so this provisioner is unavailable and refuses cleanly. No signup, no purchase, no call is made.';
+    },
+    // SNAPSHOT PROVISIONING PLAN — implemented by provisionViaGhl above:
     //   1. Agency account on the Unlimited tier; one sub-account per client,
     //      created from a saved SNAPSHOT (the "crew snapshot") so every
     //      client starts from the identical, tested configuration.
@@ -135,18 +379,16 @@ const provisioners = {
     //      crewConfig record buildCrewConfig produces here (business name,
     //      trade, service area, hours, job types, booking rules, review
     //      links, notification preferences) — the config is hub-neutral by
-    //      design, so this stub's replacement consumes it unchanged.
+    //      design, so this provisioner consumes it unchanged.
     //   4. Voice stays on Vapi (Sarah's stack) wired into the sub-account;
     //      GHL does not replace Vapi (blueprint §3).
     //   5. Usage (LC-Phone etc.) is rebilled to the client per GHL's terms;
     //      pricing must be verified PRINT before any signup.
-    provision() {
-      return {
-        error: 'PROVISIONER_NOT_AVAILABLE',
-        status: 400,
-        message: 'GoHighLevel provisioning is a stub: the hub decision is UNSTAMPED (blueprint §3). Nothing has been signed up for, purchased, or called. Use provisioners.ownHub.',
-      };
-    },
+    // With the location-level Private Integration token this build holds,
+    // the API run provisions into OUR GHL location: the client contact,
+    // the crew pipeline (created from the 7 stations if absent), an
+    // opportunity opened at Answer, and the full settings as a note.
+    provision: provisionViaGhl,
   },
 };
 
@@ -426,13 +668,16 @@ function buildCrewConfig(state, prospect) {
 // PROVISIONING — the final step of activation. Order of gates, in code:
 //   1. Station 5 WON handoff on the record.
 //   2. Payment gate VERIFIED (POSTED + exact amount) — else blocked.
-//   3. Provisioner available (goHighLevel stub refuses — UNSTAMPED).
+//   3. Provisioner available (goHighLevel refuses cleanly, with its
+//      reason, while its env token/location are not set).
 //   4. Onboarding checklist COMPLETE — else blocked with the open items.
 // Passing all four: the provisioner writes the crew config, the client is
 // marked ACTIVE, and the full handoff is logged (payment, deadline, crew).
+// A provisioner that returns an error (e.g. a GHL API failure) leaves the
+// client NOT active — provisioning never half-stamps a client.
 // ---------------------------------------------------------------------------
 
-function provisionClient(state, input = {}) {
+async function provisionClient(state, input = {}) {
   const prospect = state.prospects.find((p) => p.id === (input.prospectId || input.id));
   if (!prospect) return { error: 'PROSPECT_NOT_FOUND', status: 404 };
   const wonErr = requireWon(prospect);
@@ -451,8 +696,9 @@ function provisionClient(state, input = {}) {
     return { error: 'UNKNOWN_PROVISIONER', status: 400, message: `Unknown provisioner '${provisionerId}'. Available: ${Object.keys(provisioners).join(', ')}.` };
   }
   if (!provisioner.available) {
-    noteProspect(prospect, `Provisioning attempt via '${provisionerId}' BLOCKED — that provisioner is an UNSTAMPED stub (hub decision, blueprint §3). No signup, no purchase, no call was made.`);
-    return { ...provisioner.provision(state, prospect), provisioner: { id: provisioner.id, presentable: provisioner.presentable, stamp: provisioner.stamp } };
+    const refusal = await provisioner.provision(state, prospect);
+    noteProspect(prospect, `Provisioning attempt via '${provisionerId}' BLOCKED — that provisioner is unavailable (${provisioner.reason || provisioner.stamp}). No signup, no purchase, no call was made.`);
+    return { ...refusal, provisioner: { id: provisioner.id, presentable: provisioner.presentable, stamp: provisioner.stamp } };
   }
   const ob = onboardingState(state, prospect);
   if (!ob.complete) {
@@ -461,7 +707,12 @@ function provisionClient(state, input = {}) {
   }
 
   pa.provisioner = provisionerId;
-  const result = provisioner.provision(state, prospect);
+  const result = await provisioner.provision(state, prospect);
+  if (result.error) {
+    pa.provisioner = null;
+    noteProspect(prospect, `Provisioning via '${provisionerId}' FAILED — ${result.error}: ${result.message} Client NOT marked active.`);
+    return { ...result, gate: gateState(state, prospect) };
+  }
   pa.status = 'ACTIVE';
   pa.activatedAt = new Date().toISOString();
   noteProspect(prospect, `CLIENT ACTIVE — front-office crew provisioned via ${provisionerId}: ${pa.crewConfig.stations.map((s) => s.name).join(' -> ')}. Payment: $${pa.payment.amount} POSTED (ref ${pa.payment.reference || 'n/a'}), posted ${pa.payment.postedAt}; 48-hour go-live deadline ${pa.payment.goLiveDeadline}. Activation complete — handoff logged in full.`);
@@ -490,7 +741,7 @@ function getProspectStatus(state, prospect, now) {
     onboarding: ob,
     crewConfig: pa.crewConfig,
     provisioner: pa.provisioner,
-    provisioners: Object.values(provisioners).map((p) => ({ id: p.id, name: p.name, presentable: p.presentable, available: p.available, stamp: p.stamp })),
+    provisioners: Object.values(provisioners).map((p) => ({ id: p.id, name: p.name, presentable: p.presentable, available: p.available, stamp: p.stamp, reason: p.reason || null })),
     goLive: pa.payment
       ? { postedAt: pa.payment.postedAt, deadline: pa.payment.goLiveDeadline, hours: GO_LIVE_HOURS, hoursRemaining: hoursRemaining(pa.payment, now) }
       : { postedAt: null, deadline: null, hours: GO_LIVE_HOURS, hoursRemaining: null },
@@ -519,7 +770,7 @@ function getStatus(state) {
     verificationAttempts: ensureActivationState(state).verifications.length,
     checklist: ONBOARDING_CHECKLIST,
     clientStations: CLIENT_STATIONS,
-    provisioners: Object.values(provisioners).map((p) => ({ id: p.id, name: p.name, presentable: p.presentable, available: p.available, stamp: p.stamp })),
+    provisioners: Object.values(provisioners).map((p) => ({ id: p.id, name: p.name, presentable: p.presentable, available: p.available, stamp: p.stamp, reason: p.reason || null })),
     defaultProvisioner: DEFAULT_PROVISIONER,
   };
 }
@@ -531,6 +782,11 @@ module.exports = {
   paymentVerifier,
   provisioners,
   DEFAULT_PROVISIONER,
+  GHL_PIPELINE_NAME,
+  ghlConfig,
+  setGhlTransport,
+  checkGhlConnection,
+  getGhlStatus,
   ensureActivationState,
   prospectActivation,
   wonHandoff,
