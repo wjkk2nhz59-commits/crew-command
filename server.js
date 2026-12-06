@@ -309,6 +309,13 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/activation/status' && req.method === 'GET') {
     return sendJson(res, 200, activation.getStatus(state));
   }
+  // GoHighLevel connection check: validates the Private Integration token
+  // (env GHL_API_TOKEN + GHL_LOCATION_ID only — never hard-coded) against
+  // the live GHL API and reports our location + contacts count. When the
+  // env vars are unset it reports connected:false with the reason.
+  if (p === '/api/activation/ghl-status' && req.method === 'GET') {
+    return sendJson(res, 200, await activation.getGhlStatus());
+  }
   // Body: {prospectId, status:'POSTED'|'PENDING'|'CLAIMED', amount, reference, postedAt?}
   // Every attempt is logged. Only POSTED + exact agreed amount unlocks.
   if (p === '/api/activation/verify-payment' && req.method === 'POST') {
@@ -322,7 +329,7 @@ const server = http.createServer(async (req, res) => {
   // payment VERIFIED -> provisioner available -> onboarding complete.
   if (p === '/api/activation/provision' && req.method === 'POST') {
     const b = await readBody(req);
-    const result = activation.provisionClient(state, b);
+    const result = await activation.provisionClient(state, b);
     if (result.error) return sendJson(res, result.status || 400, result);
     saveState(state);
     return sendJson(res, 201, { crewConfig: result.crewConfig, prospect: result.prospect, payment: result.payment });
