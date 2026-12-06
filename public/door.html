@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Crew Command — The Crew That Books the Jobs You Miss</title>
+<style>
+  :root{--bg:#0c1116;--card:#151d24;--line:#26313b;--text:#eef3f6;--muted:#9db0bd;--accent:#ffb340;--accent2:#39d0a5;--danger:#ff6b6b}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:34px 20px 8px;max-width:1180px;margin:0 auto}
+  h1{font-size:38px;margin:0 0 8px;line-height:1.15} h1 span{color:var(--accent)}
+  .sub{color:var(--muted);max-width:780px;line-height:1.55;font-size:17px}
+  .sub b{color:var(--text)}
+  main{max-width:1180px;margin:0 auto;padding:12px 20px 48px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted)}
+  .pill b{color:var(--text)}
+  section{margin-top:30px}
+  h2{font-size:22px;margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin:0 0 4px;font-size:17px}
+  .job{color:var(--text);line-height:1.5}
+  .meta{color:var(--muted);font-size:13px;line-height:1.6;margin-top:8px}
+  .meta b{color:var(--text)}
+  button{background:var(--accent);color:#14100a;border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:15px}
+  input,select{background:#0e141a;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;font-size:15px;width:100%}
+  label{font-size:14px;color:var(--muted);line-height:1.5}
+  .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+  .out{background:#10161c;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .out .cap{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .big{font-size:30px;font-weight:800;color:var(--accent2);display:block;margin-top:4px}
+  .est{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.08em}
+  .chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#14100a;font-weight:800;align-items:center;justify-content:center;margin-right:8px}
+  .step h3{display:inline;font-size:16px}
+  .step p{color:var(--muted);line-height:1.5;margin:8px 0 0;font-size:14px}
+  .testnum{font-size:26px;font-weight:800;color:var(--accent);letter-spacing:.02em}
+  .warn{border-color:var(--danger)}
+  .ok{color:var(--accent2);font-weight:700}
+  .err{color:var(--danger);font-weight:700}
+  footer{color:var(--muted);font-size:13px;padding:20px;max-width:1180px;margin:0 auto;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>Your phone rings. Nobody answers.<br/><span>The job goes to whoever picks up.</span></h1>
+  <p class="sub">Crew Command is a crew of AI agents — each with <b>one job</b> — that <b>answers every call in your company's name, qualifies the job, and books it on your calendar</b>. Your full front office, working 24/7: nights, weekends, and the hours you're on a roof, under a house, or on another job. No hold music. No voicemail. No missed job walking to your competitor.</p>
+  <div class="row" style="margin-top:12px">
+    <span class="pill">Answers <b>24/7</b></span>
+    <span class="pill">Books <b>real jobs</b>, not messages</span>
+    <span class="pill">Nothing for you to <b>learn or log into</b></span>
+  </div>
+</header>
+<main>
+
+  <!-- FIRST SCREEN — THE DEMO RULE: the owner sees HIS numbers first. -->
+  <section style="margin-top:18px">
+    <h2>What are your missed calls costing you? Run your own numbers.</h2>
+    <div class="card">
+      <div class="calc">
+        <label>Your trade<br/>
+          <select id="trade">
+            <option>Roofing</option>
+            <option>Electrical</option>
+            <option>Plumbing</option>
+            <option>HVAC</option>
+            <option>Locksmith</option>
+          </select>
+        </label>
+        <label>Calls per day<br/><input id="callsPerDay" type="number" value="20" min="0"/></label>
+        <label>% of calls missed (ESTIMATE)<br/><input id="missedPct" type="number" value="35" min="0" max="100"/></label>
+        <label>Average job value $<br/><input id="ticket" type="number" value="1500" min="0"/></label>
+        <label>Close rate on answered calls % (ESTIMATE)<br/><input id="closeRate" type="number" value="25" min="0" max="100"/></label>
+      </div>
+      <div class="outs">
+        <div class="out"><span class="cap">Missed calls / month</span><span class="big" id="missedOut">–</span><span class="est">ESTIMATE</span></div>
+        <div class="out"><span class="cap">Lost jobs / month</span><span class="big" id="jobsOut">–</span><span class="est">ESTIMATE</span></div>
+        <div class="out"><span class="cap">Lost revenue / year</span><span class="big" id="leakOut">–</span><span class="est">ESTIMATE</span></div>
+      </div>
+      <p class="meta">Formula: <b>calls/day × 30 days × missed % × close rate % × average job value</b>. Every input is yours to change and every figure above is an <b>ESTIMATE</b> built from those inputs — argue with the assumptions all you like; that's what they're there for. The one thing that isn't an assumption: the calls you're missing right now are being answered by somebody else.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Don't take our word for it — test the crew yourself</h2>
+    <div class="card warn">
+      <p class="job">Call this number and pretend you're a homeowner with a problem at 9 o'clock at night. The crew answers in a trade company's name, qualifies your job, and books it — the same way it would for your customers.</p>
+      <p class="testnum" style="margin:14px 0 4px">TEST_NUMBER_NOT_SET</p>
+      <p class="meta">The crew's test line is being set up — this placeholder is honest, not a number we invented. Leave your details in the form below and the test line is the first thing we'll put in front of you.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What the crew does — the whole front office, in order</h2>
+    <div class="chain">
+      <div class="step"><span class="num">1</span><h3>Answer</h3><p>Every call answered on the first ring, in your company's name, 24/7 — no voicemail, no "we'll call you back."</p></div>
+      <div class="step"><span class="num">2</span><h3>Qualify</h3><p>The job gets qualified while the customer is still on the line — real job in your service area, or politely not your job.</p></div>
+      <div class="step"><span class="num">3</span><h3>Book</h3><p>Qualified jobs go straight onto your calendar. You find out a job was booked, not that a call was missed.</p></div>
+      <div class="step"><span class="num">4</span><h3>Dispatch</h3><p>The booked job is handed to your crew with the details captured — who's going, where, and for what.</p></div>
+      <div class="step"><span class="num">5</span><h3>Follow-Up</h3><p>Estimates that went quiet get followed up on schedule until they close or say no — nobody has to remember.</p></div>
+      <div class="step"><span class="num">6</span><h3>Review</h3><p>After every finished job, the customer gets asked for the review — your rating climbs while you work.</p></div>
+      <div class="step"><span class="num">7</span><h3>Rebook</h3><p>Past customers get rebooked for the next season's maintenance before your competitors call them.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Pricing — current offer</h2>
+    <div class="card">
+      <p class="job" style="font-size:19px"><b>$1,999</b> to set it up, then <b>$399/month</b>. One flat price — the same number for every company your size. It is not a starting point.</p>
+      <p class="meta">Current offer (PRINT — the stamped SiteShift ticket). Payment is ACH bank-to-bank; work begins when the payment has <b>posted</b> — not when it's promised — and your crew is live within 48 hours of posting.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Put the crew to work on your phones</h2>
+    <div class="card">
+      <p class="job">Leave your details. This goes straight into the Crew Command pipeline — a real person from the crew's team follows up. No list, no spam, no obligation.</p>
+      <form id="doorForm" style="margin-top:14px">
+        <div class="calc">
+          <label>Business name<br/><input name="company" placeholder="e.g. Sunshine Roofing Co" required/></label>
+          <label>Owner name<br/><input name="owner" placeholder="Your name"/></label>
+          <label>Phone<br/><input name="phone" placeholder="(813) 555-0101" required/></label>
+          <label>Trade<br/>
+            <select name="trade">
+              <option>Roofing</option>
+              <option>Electrical</option>
+              <option>Plumbing</option>
+              <option>HVAC</option>
+              <option>Locksmith</option>
+            </select>
+          </label>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button type="submit">Send my details</button>
+          <span id="formMsg" class="meta" style="margin:0"></span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+</main>
+<footer>
+  Crew Command — one crew of AI agents, each with one job, working your phones so no job walks to whoever answered instead. Figures on this page built from your inputs are labeled ESTIMATE; the pricing shown is the current stamped offer.
+</footer>
+
+<script>
+// Leak math — IDENTICAL to agents/demo.js buildDemoPayload: same constants,
+// same rounding, same formula. Defaults below are demo.js DEFAULT_ASSUMPTIONS;
+// on load the page also tries to pull the live assumptions from
+// GET /api/demo/status and adopts them if they differ.
+var ASSUMPTIONS = {
+  callsPerDay: 20,          // ESTIMATE (demo.js DEFAULT_ASSUMPTIONS)
+  missedPct: 35,            // ESTIMATE
+  closeRatePct: 25,         // ESTIMATE
+  daysPerMonth: 30,
+  avgJobValueByTrade: { default: 1200, Roofing: 1500, Plumbing: 450, HVAC: 600, Electrical: 550, Locksmith: 180 }
+};
+var tradeEl = document.getElementById('trade');
+var callsEl = document.getElementById('callsPerDay');
+var missedEl = document.getElementById('missedPct');
+var ticketEl = document.getElementById('ticket');
+var closeEl = document.getElementById('closeRate');
+var ticketTouched = false;
+ticketEl.addEventListener('input', function(){ ticketTouched = true; });
+
+function money(n){ return '$' + n.toLocaleString('en-US'); }
+function num(el, fallback){ var v = parseFloat(el.value); return isNaN(v) ? fallback : v; }
+
+function recalc(){
+  var callsPerMonth = num(callsEl, 0) * ASSUMPTIONS.daysPerMonth;
+  var missed = Math.round(callsPerMonth * num(missedEl, 0) / 100);
+  var jobs = Math.round(missed * num(closeEl, 0) / 100);
+  var monthly = jobs * num(ticketEl, 0);
+  var annual = monthly * 12;
+  document.getElementById('missedOut').textContent = missed.toLocaleString('en-US');
+  document.getElementById('jobsOut').textContent = jobs.toLocaleString('en-US');
+  document.getElementById('leakOut').textContent = money(annual);
+}
+function applyTradeDefault(){
+  if (ticketTouched) return;
+  var t = tradeEl.value;
+  var v = ASSUMPTIONS.avgJobValueByTrade[t];
+  if (v === undefined) v = ASSUMPTIONS.avgJobValueByTrade.default;
+  ticketEl.value = v;
+}
+[tradeEl, callsEl, missedEl, ticketEl, closeEl].forEach(function(el){
+  el.addEventListener('input', function(){ if (el === tradeEl) applyTradeDefault(); recalc(); });
+  el.addEventListener('change', function(){ if (el === tradeEl) applyTradeDefault(); recalc(); });
+});
+applyTradeDefault();
+recalc();
+
+// Adopt the live demo assumptions if the platform serves them.
+fetch('/api/demo/status').then(function(r){ return r.json(); }).then(function(s){
+  if (!s || !s.assumptions) return;
+  var a = s.assumptions;
+  if (typeof a.callsPerDay === 'number') { ASSUMPTIONS.callsPerDay = a.callsPerDay; callsEl.value = a.callsPerDay; }
+  if (typeof a.missedPct === 'number') { ASSUMPTIONS.missedPct = a.missedPct; missedEl.value = a.missedPct; }
+  if (typeof a.closeRatePct === 'number') { ASSUMPTIONS.closeRatePct = a.closeRatePct; closeEl.value = a.closeRatePct; }
+  if (typeof a.daysPerMonth === 'number') ASSUMPTIONS.daysPerMonth = a.daysPerMonth;
+  if (a.avgJobValueByTrade) ASSUMPTIONS.avgJobValueByTrade = a.avgJobValueByTrade;
+  ticketTouched = false;
+  applyTradeDefault();
+  recalc();
+}).catch(function(){ /* built-in defaults already match demo.js */ });
+
+// Interest form -> EXISTING prospect intake, tagged source=door so the lead
+// lands in the Prospector pipeline as a door lead.
+document.getElementById('doorForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var f = ev.target;
+  var msg = document.getElementById('formMsg');
+  var payload = {
+    company: f.company.value.trim(),
+    owner: f.owner.value.trim(),
+    phone: f.phone.value.trim(),
+    trade: f.trade.value,
+    source: 'door'
+  };
+  msg.textContent = 'Sending…'; msg.className = 'meta';
+  fetch('/api/prospects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(out){
+      if (!out.ok) { msg.textContent = 'Something went wrong — ' + (out.j.error || 'please try again') + '.'; msg.className = 'meta err'; return; }
+      msg.textContent = 'Got it — ' + payload.company + ' is in the pipeline. The crew\'s team will follow up.';
+      msg.className = 'meta ok';
+      f.reset();
+    })
+    .catch(function(){ msg.textContent = 'Something went wrong — please try again.'; msg.className = 'meta err'; });
+});
+</script>
+</body>
+</html>

@@ -91,6 +91,34 @@
       <p style="margin:4px 0 0">Leaking revenue / year: <span class="big" id="leak">–</span> <span class="meta">(ESTIMATE — built from the owner's inputs above)</span></p>
     </div>
   </section>
+
+  <section>
+    <h2>Station 4 — Personal demo (Demo Agent / Setter)</h2>
+    <div class="card">
+      <p class="job">The Demo Rule: the owner sees the crew working on <b>his own business's numbers</b> inside the first minute — or the demo failed. Load a prospect's personal demo below (or open this page with <span class="meta">?demo=&lt;prospectId&gt;</span>).</p>
+      <div class="row" style="margin-top:10px">
+        <input id="demoProspectId" placeholder="Prospect ID (from the pipeline board state)"/>
+        <button id="demoLoadBtn" type="button">Load personal demo</button>
+      </div>
+      <div id="demoView" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stations 1–2 — Prospector import &amp; Qualifier rules</h2>
+    <div class="card">
+      <p class="job">Import a company list (JSON records or CSV) into the Prospector, then run the Qualifier against the written rules.</p>
+      <p class="meta" id="qualRules">Qualifier rules: loading…</p>
+      <textarea id="importBox" rows="5" style="width:100%;background:#0e141a;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px" placeholder='[{"company":"Example Roofing","trade":"Roofing","city":"Tampa, FL","phone":"(813) 555-0101","email":"","website":"","reviews":{"count":50,"rating":4.5}}]'></textarea>
+      <div class="row" style="margin-top:10px">
+        <input id="impTrade" placeholder="Target trade (e.g. Roofing)" value="Roofing"/>
+        <input id="impTerritory" placeholder="Target territory (e.g. Tampa Bay)" value="Tampa Bay"/>
+        <button id="importBtn" type="button">1. Import to Prospector</button>
+        <button id="qualBtn" type="button">2. Run Qualifier</button>
+      </div>
+      <p class="meta" id="stationResult"></p>
+    </div>
+  </section>
 </main>
 <footer>
   Crew Command is the operating platform for the agent-crew business. Agents run one station at a time, in order, and hand off through this pipeline. Nothing is sent to a prospect without the owner's approved scripts. Figures marked ESTIMATE are estimates, not verified prints.
@@ -130,6 +158,66 @@ function calc(){
   document.getElementById('leak').textContent = money(missed*(cr/100)*t*12);
 }
 ['calls','missRate','ticket','closeRate'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
+// Stations 1-2 panel
+(async()=>{ try{ const r = await (await fetch('/api/qualifier/rules')).json(); const q = r.rules;
+  document.getElementById('qualRules').innerHTML = `<b>Qualifier rules (config):</b> phone required · min reviews ${q.minReviewCount} · min rating ${q.minRating} · min score ${q.minScore}/100 · points — phone ${q.points.phone}, email ${q.points.email}, website ${q.points.website}, review count ${q.points.reviewCount}, rating ${q.points.rating}`;
+}catch(e){ document.getElementById('qualRules').textContent = 'Qualifier rules: unavailable'; } })();
+document.getElementById('importBtn').addEventListener('click', async ()=>{
+  const out = document.getElementById('stationResult'); const txt = document.getElementById('importBox').value.trim();
+  const trade = document.getElementById('impTrade').value, territory = document.getElementById('impTerritory').value;
+  let payload; try{ payload = { trade, territory, records: JSON.parse(txt) }; }catch(e){ payload = { trade, territory, csv: txt }; }
+  const r = await (await fetch('/api/prospector/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).json();
+  out.textContent = `Prospector: received ${r.received}, imported ${r.imported}, skipped ${r.skipped.length}` + (r.skipped.length? ' — ' + r.skipped.map(s=>`${s.company||'(no name)'}: ${s.reason}`).join('; ') : '');
+  renderBoard();
+});
+document.getElementById('qualBtn').addEventListener('click', async ()=>{
+  const out = document.getElementById('stationResult');
+  const body = { trade: document.getElementById('impTrade').value, territory: document.getElementById('impTerritory').value };
+  const r = await (await fetch('/api/qualifier/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+  out.textContent = `Qualifier: evaluated ${r.evaluated}, qualified ${r.qualified.length}` + (r.notFit.length? ', NOT-A-FIT — ' + r.notFit.map(n=>`${n.company}: ${n.reasons.join('+')}`).join('; ') : '');
+  renderBoard();
+});
+// Station 4 — personal demo viewer + closing-call booking
+let DEMO_ID = null;
+async function loadDemo(id){
+  const view = document.getElementById('demoView');
+  if(!id){ view.innerHTML = '<p class="meta">Enter a prospect ID to load the demo.</p>'; return; }
+  const r = await fetch('/api/demo/' + encodeURIComponent(id));
+  if(!r.ok){ view.innerHTML = '<p class="meta">Demo not found for that prospect ID.</p>'; return; }
+  const { demo } = await r.json(); DEMO_ID = id;
+  const fs = demo.firstScreen;
+  const slots = await (await fetch('/api/demo/availability')).json();
+  const open = slots.availability.filter(s=>!s.taken);
+  view.innerHTML = `
+    <div style="border:1px solid var(--accent);border-radius:12px;padding:16px;background:#10161c">
+      <p class="meta" style="margin:0">${fs.ownerLine}</p>
+      <h3 style="font-size:24px;margin:6px 0">${fs.headline}</h3>
+      <p class="job">${fs.pitch}</p>
+      <p style="margin:10px 0 0">Your record: <b>${fs.business.company}</b> · ${fs.business.trade} · ${fs.business.city}
+        <span class="pill">${fs.business.label}</span></p>
+      <p style="margin:6px 0 0">Reviews: <b>${fs.reviews.count ?? '—'}</b> at <b>${fs.reviews.rating ?? '—'}★</b>
+        <span class="pill">${fs.reviews.label} — from your record</span></p>
+      <p style="margin:10px 0 0">Missed-call leak: <span class="big">${money(fs.leakAnnual.value)}/yr</span>
+        <span class="meta">(${money(fs.leakMonthly.value)}/mo — ${fs.leakAnnual.label}: ${demo.leak.missedCallsPerMonth.value} missed calls/mo × ${demo.assumptions.closeRatePct.value}% close × ${money(demo.assumptions.avgJobValue.value)} avg job)</span></p>
+      <p class="meta" style="margin-top:10px">Your crew, in order: ${fs.crewChain.join(' → ')}</p>
+      <div class="row" style="margin-top:12px">
+        <select id="demoSlot">${open.map(s=>`<option value="${s.id}">${s.label}</option>`).join('')}</select>
+        <button id="demoBookBtn" type="button">Book my closing call</button>
+        <span class="meta" id="demoBookMsg"></span>
+      </div>
+    </div>`;
+  fetch('/api/demo/' + encodeURIComponent(id) + '/viewed', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:'demo-page'})});
+  document.getElementById('demoBookBtn').addEventListener('click', async ()=>{
+    const slotId = document.getElementById('demoSlot').value;
+    const res = await fetch('/api/demo/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prospectId: DEMO_ID, slotId})});
+    const out = await res.json();
+    document.getElementById('demoBookMsg').textContent = res.ok ? `Booked — ${out.booking.slotLabel}. The Closing Agent has your record.` : (out.message || out.error || 'Booking failed');
+    if(res.ok) renderBoard();
+  });
+}
+document.getElementById('demoLoadBtn').addEventListener('click', ()=> loadDemo(document.getElementById('demoProspectId').value.trim()));
+const demoParam = new URLSearchParams(location.search).get('demo');
+if(demoParam){ document.getElementById('demoProspectId').value = demoParam; loadDemo(demoParam); }
 calc(); load();
 </script>
 </body>

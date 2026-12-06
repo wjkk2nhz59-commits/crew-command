@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Get crew updates by text — People's Choice Properties LLC</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 26px; line-height: 1.25; }
+  p, li { font-size: 16px; line-height: 1.55; }
+  form { border: 1px solid #ddd; border-radius: 12px; padding: 20px; margin: 24px 0; }
+  label { display: block; margin: 12px 0; font-size: 15px; }
+  input[type="text"], input[type="tel"] { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #bbb; border-radius: 8px; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; }
+  .consent input { margin-top: 4px; }
+  .fineprint { font-size: 13px; color: #444; }
+  button { background: #14532d; color: #fff; border: 0; border-radius: 8px; padding: 12px 20px; font-size: 16px; cursor: pointer; }
+  footer { border-top: 1px solid #eee; margin-top: 40px; padding-top: 16px; font-size: 14px; color: #333; }
+  a { color: #14532d; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Get crew updates by text</h1>
+  <p><strong>People's Choice Properties LLC</strong> (doing business as SiteShift) runs an AI crew that answers, qualifies and books jobs for trade companies. Enter your mobile number below and agree, and we will text you about your business's missed calls, your personal demo, and appointment scheduling and reminders.</p>
+
+  <form id="optin" method="post" action="/api/prospects">
+    <label>Company name<br/><input type="text" name="company" required/></label>
+    <label>Your name<br/><input type="text" name="owner" required/></label>
+    <label>Mobile phone number<br/><input type="tel" name="phone" placeholder="(813) 555-0101" required/></label>
+    <label class="consent">
+      <input type="checkbox" name="sms_consent" required/>
+      <span>I agree to receive marketing and scheduling text messages from People's Choice Properties LLC (SiteShift) at the mobile number I provided. Message frequency varies. Message and data rates may apply. Reply STOP to opt out at any time, HELP for help. Consent is not a condition of purchase. See our <a href="/privacy-policy">Privacy Policy</a> and <a href="/terms">Terms &amp; Conditions</a>.</span>
+    </label>
+    <button type="submit">Text me my demo</button>
+    <p class="fineprint" id="done" style="display:none">Thank you — you're opted in. Watch for a text from us shortly. Reply STOP at any time to end messages.</p>
+  </form>
+
+  <p class="fineprint">We only text people who opt in on this form, book a call with us, or ask us to text them. We never buy, rent or use third-party lead lists for texting.</p>
+
+  <footer>
+    <p><strong>People's Choice Properties LLC</strong> (DBA SiteShift)<br/>
+    7901 4th Street North, Suite 300, St. Petersburg, FL 33702<br/>
+    Phone: (813) 407-0378 · Email: peopleschoicepropertiesllc@gmail.com</p>
+    <p><a href="/privacy-policy">Privacy Policy</a> · <a href="/terms">Terms &amp; Conditions</a></p>
+  </footer>
+</main>
+<script>
+  document.getElementById('optin').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const body = {
+      company: f.company.value.trim(),
+      owner: f.owner.value.trim(),
+      phone: f.phone.value.trim(),
+      source: 'optin'
+    };
+    try { await fetch('/api/prospects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (err) {}
+    f.querySelector('button').style.display = 'none';
+    document.getElementById('done').style.display = 'block';
+  });
+</script>
+</body>
+</html>
