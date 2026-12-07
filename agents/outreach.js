@@ -885,13 +885,16 @@ async function dispatchCall(state, prospect, template, options = {}) {
 //
 //   ROUTING — per prospect, the channel comes from nextCallChannel:
 //   Sarah (vapi) first until her hard cap is spent, then ghlVoice, then
-//   null. A null channel stops the run (CHANNEL_CAPS_SPENT). dispatchCall
-//   re-checks the working-hours gate and the caps itself; a cap/hours
-//   refusal — or LIVE_SENDS_DISABLED — stops the run cleanly with that
-//   error as stoppedReason. Any OTHER refusal (NO_GHL_CONTACT_ID,
-//   CHANNEL_NOT_CONFIGURED, a provider failure...) is recorded against
-//   that prospect and the run moves to the next one — one bad record
-//   never blocks the wave.
+//   null. A null channel stops the run (CHANNEL_CAPS_SPENT — or
+//   CHANNEL_DISPATCH_FAILED when a hard channel failure caused the
+//   stop; see HARD-FAILURE EXHAUSTION below). dispatchCall re-checks
+//   the working-hours gate and the caps itself; a cap/hours refusal —
+//   or LIVE_SENDS_DISABLED — stops the run cleanly with that error as
+//   stoppedReason. PROSPECT-SPECIFIC refusals (NO_GHL_CONTACT_ID,
+//   NO_PHONE, PROSPECT_EXCLUDED) are recorded against that prospect
+//   and the run moves to the next one — one bad record never blocks
+//   the wave. CHANNEL-LEVEL failures are not prospect refusals at
+//   all: they exhaust the channel (below), never the prospect.
 //
 //   PROVIDER-LIMIT EXHAUSTION (2026-12-07) — Vapi's 10/day limit lives on
 //   the PROVIDER side and counts calls placed outside the platform too
@@ -908,6 +911,25 @@ async function dispatchCall(state, prospect, template, options = {}) {
 //   prospect is neither skipped nor double-dialed. dispatchCall's own
 //   refusal semantics are unchanged: a direct dispatchCall still refuses
 //   in the open with no silent fallback.
+//
+//   HARD-FAILURE EXHAUSTION (2026-12-07, after the first live run) —
+//   an adapter-level failure that is NOT prospect-specific
+//   (VAPI_DISPATCH_FAILED, CHANNEL_TRANSPORT_ERROR,
+//   CHANNEL_NOT_CONFIGURED — see isChannelHardFailure) means the
+//   CHANNEL is broken (dead API key, unreachable provider, missing
+//   env), not that the prospect is undialable. The first live run
+//   proved the cost of treating it as a per-prospect refusal: Vapi
+//   403'd every attempt, the driver recorded 1,002 refusals, GHL never
+//   fired, and zero calls were placed. So a hard failure exhausts the
+//   channel for the rest of the run — same machinery as the provider
+//   daily-limit refusal — and the SAME prospect is immediately
+//   re-routed to the next channel. If every channel ends up
+//   exhausted/spent after a hard failure, the run stops with
+//   stoppedReason CHANNEL_DISPATCH_FAILED (pure cap stops keep
+//   CHANNEL_CAPS_SPENT). A channel can hard-fail only once before it
+//   is exhausted, so a run on dead channels costs at most
+//   limit + number-of-channels attempts — it can never chew the
+//   whole board.
 //
 //   LIMIT — options.limit caps the number of DISPATCHED calls in the run;
 //   the default is the day's remaining combined channel capacity
@@ -941,6 +963,22 @@ function isProviderDailyLimitRefusal(channelId, result) {
   if (channelId !== 'vapi' || !result || !result.error) return false;
   const haystack = `${result.error} ${result.message || ''}`.toLowerCase();
   return haystack.includes('daily-limit') || haystack.includes('outbound-daily-limit');
+}
+
+// CHANNEL HARD-FAILURE detection — adapter-level failures that say
+// the channel itself is broken, as opposed to anything about the
+// prospect: VAPI_DISPATCH_FAILED (the provider refused the create-call
+// outright — e.g. a stored API key the provider 403s on the crew
+// assistant/number), CHANNEL_TRANSPORT_ERROR (the transport threw —
+// provider unreachable), CHANNEL_NOT_CONFIGURED (the channel's env is
+// incomplete). dispatchCalls treats any of these as run-scoped
+// channel exhaustion (see HARD-FAILURE EXHAUSTION above). Deliberately
+// NOT in this set: GHL_DISPATCH_FAILED and the prospect-specific
+// refusals (NO_GHL_CONTACT_ID, NO_PHONE, PROSPECT_EXCLUDED), which
+// keep their record-and-continue semantics.
+const DISPATCH_HARD_FAILURE_ERRORS = new Set(['VAPI_DISPATCH_FAILED', 'CHANNEL_TRANSPORT_ERROR', 'CHANNEL_NOT_CONFIGURED']);
+function isChannelHardFailure(channelId, result) {
+  return !!result && DISPATCH_HARD_FAILURE_ERRORS.has(result.error);
 }
 
 function prospectScore(prospect) {
@@ -1006,6 +1044,11 @@ async function dispatchCalls(state, options = {}, advanceFn) {
   // rest of the run, as if its cap were spent. State is never written —
   // the next run retries the channel.
   const exhausted = new Set();
+  // True once any channel has been exhausted by a HARD failure (as
+  // opposed to a cap or the provider daily-limit): a no-channel stop
+  // after that is a dispatch failure, not a cap stop.
+  let sawHardFailure = false;
+  const noChannelReason = () => (sawHardFailure ? 'CHANNEL_DISPATCH_FAILED' : 'CHANNEL_CAPS_SPENT');
   const pickRunChannel = () => {
     const first = nextCallChannel(state, date, now);
     if (first === null || !exhausted.has(first)) return first;
@@ -1017,13 +1060,14 @@ async function dispatchCalls(state, options = {}, advanceFn) {
 
   for (const prospect of eligible) {
     let channel = pickRunChannel();
-    if (channel === null) { result.stoppedReason = 'CHANNEL_CAPS_SPENT'; break; }
+    if (channel === null) { result.stoppedReason = noChannelReason(); break; }
     if (result.dispatched.length >= limit) { result.stoppedReason = limitStopReason(); break; }
     let stopRun = false;
     // One prospect, possibly two attempts: a provider daily-limit refusal
-    // means the call never started (no log entry, no counter increment),
-    // so the SAME prospect is re-routed to the next channel inside this
-    // loop — not skipped, and never double-dialed.
+    // or a channel hard failure means the call never started (no log
+    // entry, no counter increment), so the SAME prospect is re-routed
+    // to the next channel inside this loop — not skipped, and never
+    // double-dialed.
     while (true) {
       result.attempted += 1;
       const r = await dispatchCall(state, prospect, template, { channel, date, now, stepKey: step.key, stepDay: step.day });
@@ -1032,7 +1076,19 @@ async function dispatchCalls(state, options = {}, advanceFn) {
           exhausted.add(channel);
           result.exhaustedChannels.push({ channel, prospectId: prospect.id, error: r.error });
           channel = pickRunChannel();
-          if (channel === null) { result.stoppedReason = 'CHANNEL_CAPS_SPENT'; stopRun = true; break; }
+          if (channel === null) { result.stoppedReason = noChannelReason(); stopRun = true; break; }
+          continue; // re-route this prospect on the next channel
+        }
+        if (isChannelHardFailure(channel, r)) {
+          // The CHANNEL is broken, not the prospect: exhaust it for
+          // the rest of the run and re-route this same prospect (the
+          // call never started — no log entry, no counter) to the
+          // next channel, exactly like the daily-limit path above.
+          exhausted.add(channel);
+          sawHardFailure = true;
+          result.exhaustedChannels.push({ channel, prospectId: prospect.id, error: r.error });
+          channel = pickRunChannel();
+          if (channel === null) { result.stoppedReason = 'CHANNEL_DISPATCH_FAILED'; stopRun = true; break; }
           continue; // re-route this prospect on the next channel
         }
         result.refused.push({ prospectId: prospect.id, company: prospect.company, channel, error: r.error });
@@ -1559,6 +1615,7 @@ module.exports = {
   dispatchCall,
   dispatchCalls,
   isProviderDailyLimitRefusal,
+  isChannelHardFailure,
   // Pre-launch pass (2026-12-07) — working-hours gate + GHL daily cap.
   WORKING_HOURS,
   GHL_DAILY_CAP_DEFAULT,
