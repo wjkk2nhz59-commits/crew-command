@@ -481,18 +481,27 @@ const callChannels = {
     name: 'Vapi (Sarah\'s stack — crew caller assistant)',
     config: vapiConfig,
     // The real create-call payload: the crew caller assistant + crew number
-    // from the environment, the approved script rendered for THIS prospect
-    // (owner falls back to company — FLAG A), and the metadata the outcome
-    // webhook matches on.
+    // from the environment, the approved script rendered for THIS prospect,
+    // and the metadata the outcome webhook matches on.
+    // BLANK-OWNER GREETING (2026-12-07 pre-launch fix): renderTemplate's
+    // FLAG A fallback substitutes the COMPANY name for {{owner}}, which on
+    // this spoken channel would make Sarah open with "Hi, is this
+    // <Company> with <Company>?" — the name doubled. So on the vapi channel
+    // ONLY, a blank owner renders against a shallow copy of the prospect
+    // whose owner is the phrase 'the owner' ("Hi, is this the owner with
+    // <Company>?"). A present owner renders exactly as before, customer.name
+    // is untouched, and every other channel keeps the FLAG A fallback.
     buildPayload(prospect, template, options = {}) {
       const cfg = vapiConfig();
+      const hasOwner = prospect.owner && String(prospect.owner).trim();
+      const renderProspect = hasOwner ? prospect : { ...prospect, owner: 'the owner' };
       return {
         phoneNumberId: cfg.phoneNumberId,
         assistantId: cfg.assistantId,
         customer: { number: phoneE164(prospect), name: (prospect.owner && String(prospect.owner).trim()) || prospect.company || '' },
         assistantOverrides: {
-          firstMessage: renderTemplate('Hi, is this {{owner}} with {{company}}?', prospect),
-          model: { messages: [{ role: 'system', content: renderTemplate(template.body, prospect) }] },
+          firstMessage: renderTemplate('Hi, is this {{owner}} with {{company}}?', renderProspect),
+          model: { messages: [{ role: 'system', content: renderTemplate(template.body, renderProspect) }] },
         },
         metadata: { prospectId: prospect.id, agent: 'outreach', channel: 'vapi', stepKey: options.stepKey || null },
       };
