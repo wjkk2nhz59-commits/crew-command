@@ -218,6 +218,13 @@ function ensureOutreachState(state) {
   // INVALID_CALL_STATUS) left no trace anywhere: webhookEvents stayed 0
   // and the outcomes were silently lost.
   if (!Array.isArray(state.outreach.webhookAttempts)) state.outreach.webhookAttempts = [];
+  // Dispatch ERROR ledger (2026-12-07): the RAW provider failure behind
+  // a refused live dispatch (Vapi's HTTP status + response body, or the
+  // thrown transport error's message), bounded — see
+  // DISPATCH_ERRORS_KEPT. Before this, a Vapi refusal surfaced only as
+  // the generic VAPI_DISPATCH_FAILED wrapper and the provider's actual
+  // answer was thrown away, leaving the lane undiagnosable.
+  if (!Array.isArray(state.outreach.dispatchErrors)) state.outreach.dispatchErrors = [];
   // Seed any missing default templates (never overwrites an edited one).
   for (const t of DEFAULT_TEMPLATES) {
     if (!state.outreach.templates.some((x) => x.id === t.id)) {
@@ -457,7 +464,7 @@ async function defaultVapiTransport({ method, path, body }) {
   const text = await res.text();
   let json = null;
   try { json = JSON.parse(text); } catch { /* non-JSON error body */ }
-  return { status: res.status, json };
+  return { status: res.status, json, text };
 }
 
 async function defaultGhlVoiceTransport({ method, path, body }) {
@@ -480,6 +487,48 @@ function ghlContactIdFor(prospect) {
   if (prospect.ghlContactId) return String(prospect.ghlContactId);
   const g = prospect.activation && prospect.activation.ghl;
   return g && g.contactId ? String(g.contactId) : null;
+}
+
+// ---------------------------------------------------------------------------
+// Raw provider-error capture (2026-12-07) — when a live dispatch fails,
+// the provider's own answer (HTTP status + response body, or the thrown
+// transport error's message) is preserved on the failure result as
+// providerError {status, body} and persisted in the dispatchErrors
+// ledger, instead of being collapsed into the generic wrapper code.
+// ---------------------------------------------------------------------------
+
+const DISPATCH_ERRORS_KEPT = 50;
+const DISPATCH_ERROR_BODY_MAX = 500;
+
+function trimProviderBody(value) {
+  const s = value == null ? '' : String(value);
+  return s.length > DISPATCH_ERROR_BODY_MAX ? s.slice(0, DISPATCH_ERROR_BODY_MAX) : s;
+}
+
+// The provider response body as text: the transport's raw text when it
+// carries one (the default transport does), else the parsed JSON
+// re-serialized, else empty.
+function providerBodyText(r) {
+  if (!r) return '';
+  if (typeof r.text === 'string' && r.text) return r.text;
+  if (r.json != null) {
+    try { return JSON.stringify(r.json); } catch { return String(r.json); }
+  }
+  return '';
+}
+
+function recordDispatchError(state, channel, prospectId, providerError) {
+  const o = ensureOutreachState(state);
+  o.dispatchErrors.push({
+    at: new Date().toISOString(),
+    channel,
+    prospectId: prospectId || null,
+    status: providerError && providerError.status != null ? providerError.status : null,
+    body: trimProviderBody(providerError && providerError.body),
+  });
+  if (o.dispatchErrors.length > DISPATCH_ERRORS_KEPT) {
+    o.dispatchErrors.splice(0, o.dispatchErrors.length - DISPATCH_ERRORS_KEPT);
+  }
 }
 
 const callChannels = {
@@ -515,9 +564,16 @@ const callChannels = {
     },
     async dispatch(payload) {
       const transport = vapiTransportOverride || defaultVapiTransport;
-      const r = await transport({ method: 'POST', path: '/call/phone', body: payload });
+      let r;
+      try {
+        r = await transport({ method: 'POST', path: '/call/phone', body: payload });
+      } catch (e) {
+        // Thrown transport error: capture the raw message the same way
+        // as an HTTP refusal, so the lane stays diagnosable either way.
+        return { error: 'VAPI_DISPATCH_FAILED', status: 502, message: `Vapi create-call failed (transport error): ${e.message}`, providerError: { status: null, body: trimProviderBody(e && e.message) } };
+      }
       if (!r || r.status < 200 || r.status >= 300) {
-        return { error: 'VAPI_DISPATCH_FAILED', status: 502, message: `Vapi create-call failed (HTTP ${r ? r.status : 'no response'}): ${(r && r.json && (r.json.message || r.json.error)) || 'no detail returned'}` };
+        return { error: 'VAPI_DISPATCH_FAILED', status: 502, message: `Vapi create-call failed (HTTP ${r ? r.status : 'no response'}): ${(r && r.json && (r.json.message || r.json.error)) || 'no detail returned'}`, providerError: { status: r ? r.status : null, body: trimProviderBody(providerBodyText(r)) } };
       }
       return { providerCallId: (r.json && r.json.id) || null, raw: r.json };
     },
@@ -853,9 +909,21 @@ async function dispatchCall(state, prospect, template, options = {}) {
   try {
     dispatched = await channel.dispatch(payload);
   } catch (e) {
-    return { error: 'CHANNEL_TRANSPORT_ERROR', status: 502, message: `Call channel '${channelId}' transport error: ${e.message}. No dispatch was recorded.` };
+    const failure = { error: 'CHANNEL_TRANSPORT_ERROR', status: 502, message: `Call channel '${channelId}' transport error: ${e.message}. No dispatch was recorded.` };
+    if (channelId === 'vapi') {
+      // The vapi adapter captures its own transport throws; this covers
+      // any other throw on the vapi path so the raw error is never lost.
+      failure.providerError = { status: null, body: trimProviderBody(e && e.message) };
+      recordDispatchError(state, channelId, prospect.id, failure.providerError);
+    }
+    return failure;
   }
-  if (dispatched.error) return { ...dispatched, channel: channelId };
+  if (dispatched.error) {
+    if (channelId === 'vapi' && dispatched.providerError) {
+      recordDispatchError(state, channelId, prospect.id, dispatched.providerError);
+    }
+    return { ...dispatched, channel: channelId };
+  }
   const dispatchesToday = recordChannelDispatch(state, channelId, date);
   const entry = appendLog(state, {
     date,
@@ -1123,7 +1191,7 @@ async function dispatchCalls(state, options = {}, advanceFn) {
       if (r.error) {
         if (isProviderDailyLimitRefusal(channel, r)) {
           exhausted.add(channel);
-          result.exhaustedChannels.push({ channel, prospectId: prospect.id, error: r.error });
+          result.exhaustedChannels.push({ channel, prospectId: prospect.id, error: r.error, ...(r.providerError ? { providerError: r.providerError } : {}) });
           channel = pickRunChannel();
           if (channel === null) { result.stoppedReason = noChannelReason(); stopRun = true; break; }
           continue; // re-route this prospect on the next channel
@@ -1135,12 +1203,12 @@ async function dispatchCalls(state, options = {}, advanceFn) {
           // next channel, exactly like the daily-limit path above.
           exhausted.add(channel);
           sawHardFailure = true;
-          result.exhaustedChannels.push({ channel, prospectId: prospect.id, error: r.error });
+          result.exhaustedChannels.push({ channel, prospectId: prospect.id, error: r.error, ...(r.providerError ? { providerError: r.providerError } : {}) });
           channel = pickRunChannel();
           if (channel === null) { result.stoppedReason = 'CHANNEL_DISPATCH_FAILED'; stopRun = true; break; }
           continue; // re-route this prospect on the next channel
         }
-        result.refused.push({ prospectId: prospect.id, company: prospect.company, channel, error: r.error });
+        result.refused.push({ prospectId: prospect.id, company: prospect.company, channel, error: r.error, ...(r.providerError ? { providerError: r.providerError } : {}) });
         if (DISPATCH_STOP_ERRORS.has(r.error)) { result.stoppedReason = r.error; stopRun = true; break; }
         // BOARD-CHEW GUARD — a systemic refusal class stops the run
         // instead of iterating the whole board (see the note above).
@@ -1748,6 +1816,15 @@ function getStatus(state, dateStr) {
         const last = [...o.webhookAttempts].reverse().find((a) => !a.accepted);
         return last ? { at: last.at, source: last.source, reason: last.reason } : null;
       })(),
+    },
+    // Dispatch error ledger (2026-12-07): counts over the retained
+    // window (last DISPATCH_ERRORS_KEPT failures) plus the most recent
+    // entry in full — the provider's raw HTTP status and response body
+    // behind the newest refused dispatch, so a dead lane can be
+    // diagnosed from this payload instead of guessed at.
+    dispatchErrors: {
+      recorded: o.dispatchErrors.length,
+      last: o.dispatchErrors.length ? o.dispatchErrors[o.dispatchErrors.length - 1] : null,
     },
     // GHL contact linkage (2026-12-06): of the qualified book, how many
     // records carry a GoHighLevel contact id for the ghlVoice channel and
