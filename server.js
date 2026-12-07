@@ -44,6 +44,16 @@ function seedState() {
 }
 
 function loadState() {
+  // Durable-state migration: when DATA_FILE points outside the bundle
+  // (CREW_DATA_FILE set, e.g. a Railway volume at /data) and no file exists
+  // there yet, seed that location from the bundled state so the board
+  // survives the first boot. After that the file there is the record and
+  // is never overwritten. Any copy failure falls through to the read/seed
+  // path below, unchanged.
+  const bundledFile = path.join(__dirname, 'data', 'state.json');
+  if (DATA_FILE !== bundledFile && !fs.existsSync(DATA_FILE) && fs.existsSync(bundledFile)) {
+    try { fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); fs.copyFileSync(bundledFile, DATA_FILE); } catch { /* fall through */ }
+  }
   try { return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch { const s = seedState(); saveState(s); return s; }
 }
 function saveState(s) { fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); fs.writeFileSync(DATA_FILE, JSON.stringify(s, null, 2)); }
