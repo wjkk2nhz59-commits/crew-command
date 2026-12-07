@@ -34,6 +34,71 @@ const LIVE_SENDS_ENABLED = false; // there is no live path in this build at all
 const DAILY_CALL_CAP = 10;
 
 // ---------------------------------------------------------------------------
+// PRE-LAUNCH PASS (2026-12-07) — WORKING HOURS + GHL DAILY CAP.
+// Two dispatcher-level limits James set before the first live wave:
+//
+//   WORKING HOURS (America/New_York): Mon–Fri 09:00–18:00, Sat 10:00–18:00,
+//   Sunday CLOSED. No live dispatch may fire outside the window —
+//   dispatchCall refuses OUTSIDE_WORKING_HOURS before anything is read,
+//   built, counted, or sent, and any future live text/email dispatch path
+//   must consult the same exported workingHoursStatus() gate (today text
+//   and email have NO live dispatch path — only the dry-run payload
+//   builders and the dry-run sequence engine, which stay as they are).
+//
+//   GHL DAILY CAP: the ghlVoice channel gets its own persistent per-day
+//   counter (state.outreach.channelUsage — the same store as the Vapi
+//   cap), default 15/day, configurable by env: OUTREACH_GHL_DAILY_CAP,
+//   with a per-day override OUTREACH_GHL_DAILY_CAP_YYYY_MM_DD (launch day:
+//   OUTREACH_GHL_DAILY_CAP_2026_12_07=16). A dispatch that would exceed
+//   the cap refuses GHL_DAILY_CAP_REACHED — never a silent reroute to the
+//   other channel. Vapi keeps its hard 10/day above.
+// ---------------------------------------------------------------------------
+
+const WORKING_HOURS = {
+  timeZone: 'America/New_York',
+  // Minutes from local midnight; [start, end) — the close is exclusive.
+  windows: {
+    Mon: [9 * 60, 18 * 60],
+    Tue: [9 * 60, 18 * 60],
+    Wed: [9 * 60, 18 * 60],
+    Thu: [9 * 60, 18 * 60],
+    Fri: [9 * 60, 18 * 60],
+    Sat: [10 * 60, 18 * 60],
+    Sun: null, // closed all day
+  },
+};
+
+const GHL_DAILY_CAP_DEFAULT = 15;
+
+function parseCapEnv(raw) {
+  if (raw == null || String(raw).trim() === '') return null;
+  const n = Number(String(raw).trim());
+  return Number.isInteger(n) && n >= 0 ? n : null;
+}
+
+// The ghlVoice daily cap for an ET date (YYYY-MM-DD). Read LAZILY from the
+// environment on every call (the same pattern as vapiConfig/ghlVoiceConfig):
+// a per-day override wins, then the standing env value, then the default.
+// An unparseable value falls back — a typo in env must never silently
+// uncap the channel.
+function ghlDailyCap(dateStr) {
+  const date = dateStr || easternDateString(new Date());
+  const perDay = parseCapEnv(process.env[`OUTREACH_GHL_DAILY_CAP_${String(date).replace(/-/g, '_')}`]);
+  if (perDay != null) return perDay;
+  const standing = parseCapEnv(process.env.OUTREACH_GHL_DAILY_CAP);
+  if (standing != null) return standing;
+  return GHL_DAILY_CAP_DEFAULT;
+}
+
+// The daily cap for a call channel: vapi is the hard-coded 10, ghlVoice is
+// env-configurable, anything else is uncapped (null).
+function channelDailyCap(channelId, dateStr) {
+  if (channelId === 'vapi') return DAILY_CALL_CAP;
+  if (channelId === 'ghlVoice') return ghlDailyCap(dateStr);
+  return null;
+}
+
+// ---------------------------------------------------------------------------
 // SEQUENCE — readable configuration. Change a day, a channel, or a template
 // here (or pass per-run overrides) and the engine's behavior changes.
 // Steps run in array order; a step is due when step.day <= throughDay.
@@ -321,6 +386,11 @@ const adapters = {
 // and dispatchCall refuses BEFORE it reads config, builds a payload, or
 // touches a transport. These adapters are real but UNREACHABLE while the
 // gate is false — flipping the gate is a separate, deliberate change.
+// (2026-12-07 pre-launch pass: dispatchCall now ALSO enforces the
+// working-hours window and the per-channel daily caps — see the
+// PRE-LAUNCH PASS block at the top of this file and the DISPATCH order
+// comment. The caps/hours refusals are reachable in tests; a transport
+// still is not, while the master gate is false.)
 // Credentials are read LAZILY from the environment on every call and are
 // never hard-coded, logged, or stored in state. All HTTP goes through ONE
 // injectable transport per provider (setVapiTransport / setGhlVoiceTransport)
@@ -489,18 +559,83 @@ function recordChannelDispatch(state, channelId, dateStr) {
   return day[channelId];
 }
 
+// ---------------------------------------------------------------------------
+// WORKING-HOURS GATE — America/New_York via Intl (no dependencies). The
+// dispatcher consults workingHoursStatus() before anything is built,
+// counted, or sent; any future live text/email dispatch path must consult
+// the same gate. `now` is injectable (tests pass options.now into
+// dispatchCall); production gets the real clock.
+// ---------------------------------------------------------------------------
+
+const etPartsFmt = new Intl.DateTimeFormat('en-US', {
+  timeZone: WORKING_HOURS.timeZone,
+  weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+
+function easternParts(date) {
+  const parts = {};
+  for (const p of etPartsFmt.formatToParts(date)) parts[p.type] = p.value;
+  return {
+    weekday: parts.weekday, // 'Mon'..'Sun'
+    date: `${parts.year}-${parts.month}-${parts.day}`, // the ET calendar day
+    minutes: (Number(parts.hour) % 24) * 60 + Number(parts.minute),
+  };
+}
+
+// The ET calendar day (YYYY-MM-DD) an instant falls on — the dispatch day
+// the per-day counters are keyed by.
+function easternDateString(date) {
+  return easternParts(date).date;
+}
+
+function fmtMinutes(mins) {
+  return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+}
+
+function workingHoursStatus(now) {
+  const when = now == null ? new Date() : (now instanceof Date ? now : new Date(now));
+  const et = easternParts(when);
+  const window = WORKING_HOURS.windows[et.weekday] || null;
+  const open = !!window && et.minutes >= window[0] && et.minutes < window[1];
+  return {
+    open,
+    timeZone: WORKING_HOURS.timeZone,
+    weekday: et.weekday,
+    date: et.date,
+    localTime: fmtMinutes(et.minutes),
+    window: window ? { opens: fmtMinutes(window[0]), closes: fmtMinutes(window[1]) } : null,
+    reason: open ? null : (window ? (et.minutes < window[0] ? 'BEFORE_OPEN' : 'AFTER_CLOSE') : 'CLOSED_DAY'),
+  };
+}
+
+// Channel-selection helper for the CALLER (dispatchCall itself stays
+// explicitly per-channel — the caller picks, the dispatcher enforces).
+// James's routing order: Sarah (vapi) is spent FIRST, up to her remaining
+// daily cap, then ghlVoice up to its cap. Returns the channel id to use,
+// or null when both channels are spent for the day.
+function nextCallChannel(state, dateStr, now) {
+  const date = dateStr || easternDateString(now == null ? new Date() : (now instanceof Date ? now : new Date(now)));
+  if (channelDispatchesOn(state, 'vapi', date) < DAILY_CALL_CAP) return 'vapi';
+  if (channelDispatchesOn(state, 'ghlVoice', date) < ghlDailyCap(date)) return 'ghlVoice';
+  return null;
+}
+
 // Readiness from ENV PRESENCE ONLY — reports which variables are missing by
 // NAME, never a value. Safe to expose on the status endpoint.
 function channelsStatus(state, dateStr) {
-  const date = dateStr || new Date().toISOString().slice(0, 10);
+  const date = dateStr || easternDateString(new Date());
   const v = vapiConfig();
   const g = ghlVoiceConfig();
   const vapiToday = channelDispatchesOn(state, 'vapi', date);
+  const ghlCap = ghlDailyCap(date);
+  const ghlToday = channelDispatchesOn(state, 'ghlVoice', date);
   return {
     default: DEFAULT_CALL_CHANNEL,
     liveSendsEnabled: LIVE_SENDS_ENABLED,
+    workingHours: workingHoursStatus(),
     vapi: { configured: v.configured, missing: v.missing, cap: DAILY_CALL_CAP, dispatchesToday: vapiToday, capReached: vapiToday >= DAILY_CALL_CAP },
-    ghlVoice: { configured: g.configured, missing: g.missing, dispatchesToday: channelDispatchesOn(state, 'ghlVoice', date) },
+    ghlVoice: { configured: g.configured, missing: g.missing, cap: ghlCap, dispatchesToday: ghlToday, capReached: ghlToday >= ghlCap },
   };
 }
 
@@ -636,21 +771,56 @@ function ghlLinkageStatus(state) {
 // ---------------------------------------------------------------------------
 // DISPATCH — the single live-call entry point (UNREACHABLE while the gate
 // is false). Order of refusals, in code:
-//   1. LIVE_SENDS_ENABLED false -> LIVE_SENDS_DISABLED. Nothing is read,
-//      built, counted, or sent. (Also refused when the prospect is
-//      excluded — opt-out / replied / stopped — or has no phone.)
-//   2. Unknown channel -> UNKNOWN_CALL_CHANNEL.
-//   3. Channel env incomplete -> CHANNEL_NOT_CONFIGURED with the missing
+//   1. Unknown channel -> UNKNOWN_CALL_CHANNEL.
+//   2. PRE-LAUNCH GATE — working hours (America/New_York): outside the
+//      window -> OUTSIDE_WORKING_HOURS. Checked before anything is read,
+//      built, counted, or sent; options.now injects the clock (tests),
+//      production uses the real one.
+//   3. PRE-LAUNCH GATE — per-channel daily cap, read off the persistent
+//      counters: vapi at its hard 10 -> VAPI_DAILY_CAP_REACHED; ghlVoice
+//      at its env-configured cap -> GHL_DAILY_CAP_REACHED. A refusal, in
+//      the open — the call does NOT silently reroute to the other channel.
+//   4. LIVE_SENDS_ENABLED false -> LIVE_SENDS_DISABLED. The master gate
+//      still stands in front of every transport: while it is false no
+//      payload is built and no transport is touched, whichever earlier
+//      refusal a given attempt happens to meet first.
+//   5. Prospect excluded (opt-out / replied / stopped) -> PROSPECT_EXCLUDED;
+//      no phone -> NO_PHONE.
+//   6. Channel env incomplete -> CHANNEL_NOT_CONFIGURED with the missing
 //      variable NAMES (never values).
-//   4. vapi only: today's persistent counter at DAILY_CALL_CAP ->
-//      VAPI_DAILY_CAP_REACHED. A refusal, in the open — the call does NOT
-//      silently reroute to ghlVoice.
-//   5. Otherwise the adapter dispatches through its transport; on success
+//   7. Otherwise the adapter dispatches through its transport; on success
 //      the counter increments and a DISPATCHED entry lands in the global
 //      log carrying the provider call id (the webhook match key).
+// The dispatch day is the ET calendar day of the dispatch instant
+// (options.date still wins when a caller pins one).
 // ---------------------------------------------------------------------------
 
 async function dispatchCall(state, prospect, template, options = {}) {
+  const channelId = options.channel || DEFAULT_CALL_CHANNEL;
+  const channel = callChannels[channelId];
+  if (!channel) return { error: 'UNKNOWN_CALL_CHANNEL', status: 400, message: `Unknown call channel '${channelId}'. Available: ${Object.keys(callChannels).join(', ')}.` };
+
+  const now = options.now == null ? new Date() : (options.now instanceof Date ? options.now : new Date(options.now));
+  const hours = workingHoursStatus(now);
+  if (!hours.open) {
+    return {
+      error: 'OUTSIDE_WORKING_HOURS', status: 403, refused: true, channel: channelId, hours,
+      message: `Outside working hours — it is ${hours.weekday} ${hours.localTime} ET (${hours.reason === 'CLOSED_DAY' ? 'closed all day' : `window ${hours.window.opens}–${hours.window.closes} ET`}). No call was placed or counted.`,
+    };
+  }
+
+  const date = options.date || hours.date;
+  const cap = channelDailyCap(channelId, date);
+  if (cap != null && channelDispatchesOn(state, channelId, date) >= cap) {
+    return {
+      error: channelId === 'vapi' ? 'VAPI_DAILY_CAP_REACHED' : 'GHL_DAILY_CAP_REACHED',
+      status: 429, refused: true, channel: channelId, cap, date,
+      message: channelId === 'vapi'
+        ? `Vapi daily cap reached: ${cap} outbound calls already dispatched today (${date}) on Vapi-provided numbers. This dispatch REFUSED — no silent fallback to another channel.`
+        : `GoHighLevel daily cap reached: ${cap} outbound calls already dispatched today (${date}) on the ghlVoice channel. This dispatch REFUSED — no silent fallback to another channel.`,
+    };
+  }
+
   if (!LIVE_SENDS_ENABLED) {
     return { error: 'LIVE_SENDS_DISABLED', status: 400, message: 'Station 3 live dispatch is disabled (LIVE_SENDS_ENABLED = false). The channel adapters are built and tested but unreachable; no call was placed, counted, or attempted.' };
   }
@@ -658,16 +828,9 @@ async function dispatchCall(state, prospect, template, options = {}) {
   if (!template) return { error: 'TEMPLATE_REQUIRED', status: 400, message: 'dispatchCall needs the approved template for the step being dispatched.' };
   if (isExcluded(prospect)) return { error: 'PROSPECT_EXCLUDED', status: 400, message: 'Prospect is excluded from outreach (opt-out, replied, or stopped after a live conversation). No call placed.' };
   if (!phoneE164(prospect)) return { error: 'NO_PHONE', status: 400, message: 'Prospect has no phone number on the record. No call placed.' };
-  const channelId = options.channel || DEFAULT_CALL_CHANNEL;
-  const channel = callChannels[channelId];
-  if (!channel) return { error: 'UNKNOWN_CALL_CHANNEL', status: 400, message: `Unknown call channel '${channelId}'. Available: ${Object.keys(callChannels).join(', ')}.` };
   const cfg = channel.config();
   if (!cfg.configured) {
     return { error: 'CHANNEL_NOT_CONFIGURED', status: 400, message: `Call channel '${channelId}' is not configured — missing environment variable(s): ${cfg.missing.join(', ')}. Nothing was dispatched.`, missing: cfg.missing };
-  }
-  const date = options.date || new Date().toISOString().slice(0, 10);
-  if (channelId === 'vapi' && channelDispatchesOn(state, 'vapi', date) >= DAILY_CALL_CAP) {
-    return { error: 'VAPI_DAILY_CAP_REACHED', status: 429, refused: true, message: `Vapi daily cap reached: ${DAILY_CALL_CAP} outbound calls already dispatched today (${date}) on Vapi-provided numbers. This dispatch REFUSED — no silent fallback to another channel.`, cap: DAILY_CALL_CAP, date };
   }
   const payload = channel.buildPayload(prospect, template, options);
   let dispatched;
@@ -1190,8 +1353,17 @@ module.exports = {
   setGhlVoiceTransport,
   ghlContactIdFor,
   channelDispatchesOn,
+  recordChannelDispatch,
   channelsStatus,
   dispatchCall,
+  // Pre-launch pass (2026-12-07) — working-hours gate + GHL daily cap.
+  WORKING_HOURS,
+  GHL_DAILY_CAP_DEFAULT,
+  workingHoursStatus,
+  easternDateString,
+  ghlDailyCap,
+  channelDailyCap,
+  nextCallChannel,
   // GHL contact-ID sync (2026-12-06) — stamps ghlContactId by phone match.
   ghlSyncConfig,
   normalizePhone10,
