@@ -1404,10 +1404,18 @@ function findProspectForWebhook(state, input) {
 //      exposes the accepted/rejected counts. A rejected webhook is
 //      never invisible again. (The server's 401 auth rejection still
 //      happens before any state is read or written, by design.)
+//   3. Voice AI follow-up (same day): the Voice AI step exposes no
+//      call-status variable at all — only duration / summary /
+//      transcripts — so even a perfectly shaped post can arrive
+//      status-less. normalizeWebhookInput also accepts the Voice AI
+//      `summary` from the same shapes, and processCallOutcome derives
+//      a missing GHL status from the evidence the step does expose
+//      (see VOICE AI STATUS DERIVATION in processCallOutcome).
 // ---------------------------------------------------------------------------
 
 const WEBHOOK_ATTEMPTS_KEPT = 100;
 const WEBHOOK_ATTEMPT_BODY_MAX = 500;
+const WEBHOOK_SUMMARY_MAX = 1000;
 
 // The containers a field may hide in, in consultation order: the body
 // itself, then GHL's custom-data wrappings.
@@ -1453,7 +1461,23 @@ function normalizeWebhookInput(input) {
   fill('prospectId', (b) => (b.prospectId != null ? b.prospectId : b.prospect_id));
   fill('callId', (b) => (b.callId != null ? b.callId : b.call_id != null ? b.call_id : b.id));
   fill('durationSec', (b) => (b.durationSec != null ? b.durationSec : b.duration));
+  fill('summary', (b) => b.summary);
+  // The Voice AI summary is free text: normalize it like the outcome
+  // record will store it (trimmed, length-capped), and drop it entirely
+  // when nothing but whitespace arrived — an empty summary must never
+  // count as evidence a call happened (see the derivation below).
+  if (out.summary != null) {
+    const s = cleanWebhookSummary(out.summary);
+    if (s) out.summary = s; else delete out.summary;
+  }
   return out;
+}
+
+// A posted summary, cleaned for the record: stringified, trimmed, and
+// capped at WEBHOOK_SUMMARY_MAX. Missing / whitespace-only -> ''.
+function cleanWebhookSummary(v) {
+  if (v == null) return '';
+  return String(v).trim().slice(0, WEBHOOK_SUMMARY_MAX);
 }
 
 function recordWebhookAttempt(state, source, rawInput, result) {
@@ -1485,6 +1509,7 @@ function processCallOutcome(state, source, input = {}) {
   const o = ensureOutreachState(state);
   const isGhl = source === 'ghl';
   const durationSec = parseDurationSec(input);
+  const summary = cleanWebhookSummary(input.summary);
 
   // Status: Vapi posts our enum and stays strict. GHL posts its own
   // phone-call vocabulary — normalize it (unknown -> failed, with the
@@ -1492,10 +1517,26 @@ function processCallOutcome(state, source, input = {}) {
   let status;
   let rawStatus = null;
   if (isGhl) {
-    if (input.status == null || String(input.status).trim() === '') {
-      return { error: 'INVALID_CALL_STATUS', status: 400, message: 'status is required — GHL webhooks carry {{phoneCall.callStatus}}.' };
+    let raw = input.status;
+    if (raw == null || String(raw).trim() === '') {
+      // VOICE AI STATUS DERIVATION (2026-12-07): GHL's Voice AI step
+      // exposes NO call-status variable — its only outputs are
+      // {{voice_ai.duration}} / {{voice_ai.summary}} / transcripts —
+      // so the workflow's {{phoneCall.callStatus}} renders EMPTY for
+      // Voice AI calls and every outcome post was refused. When the
+      // status arrives empty but the post still proves a call happened
+      // — a positive duration, or a non-empty Voice AI summary — the
+      // call is treated as 'completed' and flows through the normal
+      // status map (rawStatus keeps 'completed' on the record). A post
+      // with neither still refuses INVALID_CALL_STATUS, exactly as
+      // before. GHL only: the Vapi branch below is untouched.
+      if ((typeof durationSec === 'number' && durationSec > 0) || summary !== '') {
+        raw = 'completed';
+      } else {
+        return { error: 'INVALID_CALL_STATUS', status: 400, message: 'status is required — GHL webhooks carry {{phoneCall.callStatus}}.' };
+      }
     }
-    ({ status, rawStatus } = normalizeGhlCallStatus(input.status, durationSec));
+    ({ status, rawStatus } = normalizeGhlCallStatus(raw, durationSec));
   } else {
     status = String(input.status || '').toLowerCase();
     if (!WEBHOOK_CALL_STATUSES.includes(status)) {
@@ -1531,12 +1572,14 @@ function processCallOutcome(state, source, input = {}) {
     status, durationSec, hardNo, at, receivedAt: new Date().toISOString(),
   };
   if (rawStatus !== null) event.rawStatus = rawStatus;
+  if (summary) event.summary = summary;
   o.webhookEvents.push(event);
 
   if (!prospect.outreach || typeof prospect.outreach !== 'object') prospect.outreach = { startedAt: at, status: 'IN_SEQUENCE' };
   if (!Array.isArray(prospect.outreach.callOutcomes)) prospect.outreach.callOutcomes = [];
   const outcomeEntry = { callId: event.callId, source, status, durationSec, hardNo, at };
   if (rawStatus !== null) outcomeEntry.rawStatus = rawStatus;
+  if (summary) outcomeEntry.summary = summary;
   prospect.outreach.callOutcomes.push(outcomeEntry);
   prospect.outreach.lastCallOutcome = { callId: event.callId, status, durationSec, at };
 
