@@ -860,6 +860,198 @@ async function dispatchCall(state, prospect, template, options = {}) {
 }
 
 // ---------------------------------------------------------------------------
+// LIVE DISPATCH DRIVER (built 2026-12-07) — the trigger the endpoint
+// POST /api/outreach/dispatch-calls runs. POST /api/outreach/run is the
+// DRY-RUN sequence engine; until now nothing in the server ever called
+// dispatchCall. This driver is that caller, for the Day-0 call step ONLY:
+//
+//   SELECTION — prospects at stage 'qualifier' or 'outreach' that are not
+//   excluded (isExcluded: opt-out / replied / stopped), carry a phone, and
+//   whose call-day0 step is not already in the global log (the log is the
+//   dedupe source of truth — a step counts as done when ANY entry carries
+//   it, exactly as runOutreach's dedupe reads it; a stamp in
+//   prospect.outreach.steps counts too). Ordered best-fit first: highest
+//   qualifier score (qualification.score, else fit), tie-break most
+//   reviews, then company name A->Z.
+//
+//   ROUTING — per prospect, the channel comes from nextCallChannel:
+//   Sarah (vapi) first until her hard cap is spent, then ghlVoice, then
+//   null. A null channel stops the run (CHANNEL_CAPS_SPENT). dispatchCall
+//   re-checks the working-hours gate and the caps itself; a cap/hours
+//   refusal — or LIVE_SENDS_DISABLED — stops the run cleanly with that
+//   error as stoppedReason. Any OTHER refusal (NO_GHL_CONTACT_ID,
+//   CHANNEL_NOT_CONFIGURED, a provider failure...) is recorded against
+//   that prospect and the run moves to the next one — one bad record
+//   never blocks the wave.
+//
+//   PROVIDER-LIMIT EXHAUSTION (2026-12-07) — Vapi's 10/day limit lives on
+//   the PROVIDER side and counts calls placed outside the platform too
+//   (a dashboard test call eats a slot), so Vapi can start refusing
+//   while the platform counter still shows room. The platform counter
+//   never increments on a refusal, so without handling, the run would
+//   route every later prospect to the dead channel and GHL would never
+//   fire. dispatchCalls therefore treats a provider daily-limit refusal
+//   (isProviderDailyLimitRefusal) as RUN-SCOPED exhaustion: the channel
+//   is skipped for the rest of this run (state untouched — the next run
+//   retries it), the event is reported in result.exhaustedChannels, and
+//   the prospect being attempted is RE-ROUTED to the next channel in the
+//   same run — the call never started (no log entry, no counter), so the
+//   prospect is neither skipped nor double-dialed. dispatchCall's own
+//   refusal semantics are unchanged: a direct dispatchCall still refuses
+//   in the open with no silent fallback.
+//
+//   LIMIT — options.limit caps the number of DISPATCHED calls in the run;
+//   the default is the day's remaining combined channel capacity
+//   (vapi room + ghlVoice room for the dispatch date).
+//
+//   RECORDING — dispatchCall itself appends the DISPATCHED entry to the
+//   global outreach log (stepKey call-day0, provider call id on it) and
+//   increments the channel counter: this driver does NOT write a second
+//   log entry. What the driver adds, mirroring the dry-run engine's
+//   noteStep/startIfNeeded, is the per-prospect record: the stage advance
+//   ('qualifier' -> 'outreach' via advanceFn), the
+//   prospect.outreach.steps['call-day0'] stamp {logId, status}, and a
+//   note in prospect.log.
+//
+//   TEMPLATE GATE — the step's template (call-script-v1) must exist and
+//   be APPROVED, the same draft gate the dry-run engine enforces; a
+//   missing/unapproved script refuses the whole run before any dispatch.
+// ---------------------------------------------------------------------------
+
+const DISPATCH_STOP_ERRORS = new Set(['LIVE_SENDS_DISABLED', 'OUTSIDE_WORKING_HOURS', 'VAPI_DAILY_CAP_REACHED', 'GHL_DAILY_CAP_REACHED']);
+
+// PROVIDER DAILY-LIMIT detection — reads the refusal the vapi adapter
+// already returns; dispatchCall's semantics are not changed. The adapter
+// folds the provider's error detail into `message` on a
+// VAPI_DISPATCH_FAILED refusal ("Vapi create-call failed (HTTP 400):
+// <detail>"), and Vapi's number daily-limit detail carries the code
+// 'call.start.error-vapi-number-outbound-daily-limit'. Match the error +
+// message text for 'daily-limit' / 'outbound-daily-limit', vapi channel
+// only — GHL has no equivalent provider-side daily cap.
+function isProviderDailyLimitRefusal(channelId, result) {
+  if (channelId !== 'vapi' || !result || !result.error) return false;
+  const haystack = `${result.error} ${result.message || ''}`.toLowerCase();
+  return haystack.includes('daily-limit') || haystack.includes('outbound-daily-limit');
+}
+
+function prospectScore(prospect) {
+  if (prospect.qualification && typeof prospect.qualification.score === 'number') return prospect.qualification.score;
+  return typeof prospect.fit === 'number' ? prospect.fit : 0;
+}
+
+function prospectReviewCount(prospect) {
+  return prospect.reviews && typeof prospect.reviews.count === 'number' ? prospect.reviews.count : 0;
+}
+
+function callDay0AlreadyLogged(state, prospect, stepKey) {
+  const o = ensureOutreachState(state);
+  if (o.log.some((e) => e.prospectId === prospect.id && e.stepKey === stepKey)) return true;
+  return !!(prospect.outreach && prospect.outreach.steps && prospect.outreach.steps[stepKey]);
+}
+
+async function dispatchCalls(state, options = {}, advanceFn) {
+  const o = ensureOutreachState(state);
+  const step = DEFAULT_SEQUENCE.find((s) => s.key === 'call-day0');
+  const now = options.now == null ? new Date() : (options.now instanceof Date ? options.now : new Date(options.now));
+  const date = options.date || easternDateString(now);
+
+  const template = findTemplate(state, step.templateId);
+  if (!template) {
+    return { error: 'TEMPLATE_MISSING', status: 400, message: `Template '${step.templateId}' (the ${step.key} step) is not in the template store. Nothing was dispatched.` };
+  }
+  if (template.status !== 'APPROVED') {
+    return { error: 'TEMPLATE_NOT_APPROVED', status: 400, message: `Template '${step.templateId}' is ${template.status} — the draft gate: nothing goes out on an unapproved script. Nothing was dispatched.` };
+  }
+
+  // Default limit: the day's remaining combined channel capacity. When
+  // the run stops at the effective limit, the reason names the constraint
+  // that actually bound it: the caller's limit (LIMIT_REACHED) or the
+  // day's capacity (CHANNEL_CAPS_SPENT).
+  let remainingCapacity = 0;
+  for (const channelId of ['vapi', 'ghlVoice']) {
+    const cap = channelDailyCap(channelId, date);
+    if (cap != null) remainingCapacity += Math.max(0, cap - channelDispatchesOn(state, channelId, date));
+  }
+  const requestedLimit = (typeof options.limit === 'number' && Number.isFinite(options.limit) && options.limit > 0)
+    ? Math.floor(options.limit) : null;
+  const limit = requestedLimit != null ? Math.min(requestedLimit, remainingCapacity) : remainingCapacity;
+  const limitStopReason = () => (requestedLimit != null && requestedLimit <= remainingCapacity ? 'LIMIT_REACHED' : 'CHANNEL_CAPS_SPENT');
+
+  const eligible = state.prospects
+    .filter((prospect) =>
+      (prospect.stage === 'qualifier' || prospect.stage === 'outreach') &&
+      !isExcluded(prospect) &&
+      !!phoneE164(prospect) &&
+      !callDay0AlreadyLogged(state, prospect, step.key))
+    .sort((a, b) =>
+      (prospectScore(b) - prospectScore(a)) ||
+      (prospectReviewCount(b) - prospectReviewCount(a)) ||
+      String(a.company || '').localeCompare(String(b.company || '')));
+
+  const result = { date, limit, attempted: 0, dispatched: [], refused: [], exhaustedChannels: [], stoppedReason: null };
+  if (!eligible.length) { result.stoppedReason = 'NO_ELIGIBLE_PROSPECTS'; return result; }
+  if (limit <= 0) { result.stoppedReason = 'CHANNEL_CAPS_SPENT'; return result; }
+
+  // Run-scoped channel exhaustion (see the PROVIDER-LIMIT EXHAUSTION note
+  // above): a channel in this set is skipped by pickRunChannel for the
+  // rest of the run, as if its cap were spent. State is never written —
+  // the next run retries the channel.
+  const exhausted = new Set();
+  const pickRunChannel = () => {
+    const first = nextCallChannel(state, date, now);
+    if (first === null || !exhausted.has(first)) return first;
+    const other = first === 'vapi' ? 'ghlVoice' : 'vapi';
+    if (exhausted.has(other)) return null;
+    const cap = channelDailyCap(other, date);
+    return cap != null && channelDispatchesOn(state, other, date) < cap ? other : null;
+  };
+
+  for (const prospect of eligible) {
+    let channel = pickRunChannel();
+    if (channel === null) { result.stoppedReason = 'CHANNEL_CAPS_SPENT'; break; }
+    if (result.dispatched.length >= limit) { result.stoppedReason = limitStopReason(); break; }
+    let stopRun = false;
+    // One prospect, possibly two attempts: a provider daily-limit refusal
+    // means the call never started (no log entry, no counter increment),
+    // so the SAME prospect is re-routed to the next channel inside this
+    // loop — not skipped, and never double-dialed.
+    while (true) {
+      result.attempted += 1;
+      const r = await dispatchCall(state, prospect, template, { channel, date, now, stepKey: step.key, stepDay: step.day });
+      if (r.error) {
+        if (isProviderDailyLimitRefusal(channel, r)) {
+          exhausted.add(channel);
+          result.exhaustedChannels.push({ channel, prospectId: prospect.id, error: r.error });
+          channel = pickRunChannel();
+          if (channel === null) { result.stoppedReason = 'CHANNEL_CAPS_SPENT'; stopRun = true; break; }
+          continue; // re-route this prospect on the next channel
+        }
+        result.refused.push({ prospectId: prospect.id, company: prospect.company, channel, error: r.error });
+        if (DISPATCH_STOP_ERRORS.has(r.error)) { result.stoppedReason = r.error; stopRun = true; }
+        break; // per-prospect refusal — recorded above; the run moves on
+      }
+      // dispatchCall already wrote the global DISPATCHED log entry and the
+      // channel counter. Stamp the per-prospect record (engine parity).
+      if (prospect.stage === 'qualifier' && typeof advanceFn === 'function') {
+        advanceFn(prospect, `Live Day-0 call dispatched by Outreach Agent via ${channel} (provider call id ${r.providerCallId || 'n/a'}). Handoff: Qualifier -> Outreach.`);
+      }
+      if (!prospect.outreach) prospect.outreach = { startedAt: new Date().toISOString(), status: 'IN_SEQUENCE' };
+      if (!prospect.outreach.steps) prospect.outreach.steps = {};
+      prospect.outreach.steps[step.key] = { logId: r.logId, status: 'DISPATCHED' };
+      if (!Array.isArray(prospect.log)) prospect.log = [];
+      prospect.log.push({ at: new Date().toISOString(), agent: 'outreach', note: `Outreach step ${step.key} (call, day ${step.day}) — DISPATCHED via ${channel} (provider call id ${r.providerCallId || 'n/a'}) [LIVE].` });
+      result.dispatched.push({ prospectId: prospect.id, company: prospect.company, channel, providerCallId: r.providerCallId, logId: r.logId });
+      break;
+    }
+    if (stopRun) break;
+  }
+  if (!result.stoppedReason) {
+    result.stoppedReason = result.dispatched.length >= limit ? limitStopReason() : 'ELIGIBLE_EXHAUSTED';
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
 // OUTCOME WEBHOOKS — POST /api/outreach/webhooks/vapi and .../ghl (wired in
 // server.js). A provider reports a finished call; the outcome is recorded
 // onto the prospect's outreach state and the sequence reacts EXACTLY per
@@ -1356,6 +1548,8 @@ module.exports = {
   recordChannelDispatch,
   channelsStatus,
   dispatchCall,
+  dispatchCalls,
+  isProviderDailyLimitRefusal,
   // Pre-launch pass (2026-12-07) — working-hours gate + GHL daily cap.
   WORKING_HOURS,
   GHL_DAILY_CAP_DEFAULT,
