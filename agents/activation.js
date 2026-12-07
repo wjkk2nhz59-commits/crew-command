@@ -423,7 +423,7 @@ function prospectActivation(state, prospect) {
     prospect.activation = {
       status: 'AWAITING_PAYMENT', // AWAITING_PAYMENT -> PAYMENT_VERIFIED -> ACTIVE
       gate: 'LOCKED', // LOCKED -> VERIFIED (POSTED + exact amount only)
-      expectedAmount: agreed ? agreed.dueAtSigning : null,
+      expectedAmount: agreed ? agreed.setup + agreed.monthly : null, // internal gate figure (setup + first month) — computed here, never a presented price
       agreementId: (prospect.closing && prospect.closing.agreementId) || null,
       verificationAttempts: [],
       payment: null, // { status:'POSTED', amount, reference, postedAt, verifiedAt, goLiveDeadline }
