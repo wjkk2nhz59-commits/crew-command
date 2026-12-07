@@ -1030,7 +1030,7 @@
         "MISSING_OWNER"
       ],
       "source": "import",
-      "stage": "qualifier",
+      "stage": "outreach",
       "fit": 80,
       "qualification": {
         "verdict": "QUALIFIED",
@@ -1056,8 +1056,28 @@
           "at": "2026-12-06T07:02:41.296Z",
           "agent": "qualifier",
           "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        },
+        {
+          "at": "2026-12-07T16:54:17.141Z",
+          "agent": "outreach",
+          "note": "Live Day-0 call dispatched by Outreach Agent via vapi (provider call id 01a2516d-5f6d-7115-83bd-c608e88c3377). Handoff: Qualifier -> Outreach."
+        },
+        {
+          "at": "2026-12-07T16:54:17.141Z",
+          "agent": "outreach",
+          "note": "Outreach step call-day0 (call, day 0) — DISPATCHED via vapi (provider call id 01a2516d-5f6d-7115-83bd-c608e88c3377) [LIVE]."
         }
-      ]
+      ],
+      "outreach": {
+        "startedAt": "2026-12-07T16:54:17.141Z",
+        "status": "IN_SEQUENCE",
+        "steps": {
+          "call-day0": {
+            "logId": "out-24",
+            "status": "DISPATCHED"
+          }
+        }
+      }
     },
     {
       "id": "p1796540561278-3",
@@ -8365,7 +8385,7 @@
         "MISSING_OWNER"
       ],
       "source": "import",
-      "stage": "qualifier",
+      "stage": "outreach",
       "fit": 80,
       "qualification": {
         "verdict": "QUALIFIED",
@@ -8391,8 +8411,28 @@
           "at": "2026-12-06T08:06:47.965Z",
           "agent": "qualifier",
           "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        },
+        {
+          "at": "2026-12-07T16:54:15.866Z",
+          "agent": "outreach",
+          "note": "Live Day-0 call dispatched by Outreach Agent via vapi (provider call id 01a2516d-5ebd-7000-9a93-65b907188eb7). Handoff: Qualifier -> Outreach."
+        },
+        {
+          "at": "2026-12-07T16:54:15.866Z",
+          "agent": "outreach",
+          "note": "Outreach step call-day0 (call, day 0) — DISPATCHED via vapi (provider call id 01a2516d-5ebd-7000-9a93-65b907188eb7) [LIVE]."
         }
-      ]
+      ],
+      "outreach": {
+        "startedAt": "2026-12-07T16:54:15.866Z",
+        "status": "IN_SEQUENCE",
+        "steps": {
+          "call-day0": {
+            "logId": "out-23",
+            "status": "DISPATCHED"
+          }
+        }
+      }
     },
     {
       "id": "p1796544407948-15",
@@ -16459,7 +16499,7 @@
         "MISSING_OWNER"
       ],
       "source": "import",
-      "stage": "qualifier",
+      "stage": "outreach",
       "fit": 80,
       "qualification": {
         "verdict": "QUALIFIED",
@@ -16485,8 +16525,28 @@
           "at": "2026-12-06T17:56:48.246Z",
           "agent": "qualifier",
           "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        },
+        {
+          "at": "2026-12-07T16:54:10.762Z",
+          "agent": "outreach",
+          "note": "Live Day-0 call dispatched by Outreach Agent via vapi (provider call id 01a2516d-5ba6-7aac-b5a4-5c20c0ea72af). Handoff: Qualifier -> Outreach."
+        },
+        {
+          "at": "2026-12-07T16:54:10.762Z",
+          "agent": "outreach",
+          "note": "Outreach step call-day0 (call, day 0) — DISPATCHED via vapi (provider call id 01a2516d-5ba6-7aac-b5a4-5c20c0ea72af) [LIVE]."
         }
-      ]
+      ],
+      "outreach": {
+        "startedAt": "2026-12-07T16:54:10.762Z",
+        "status": "IN_SEQUENCE",
+        "steps": {
+          "call-day0": {
+            "logId": "out-19",
+            "status": "DISPATCHED"
+          }
+        }
+      }
     },
     {
       "id": "p1796579808177-204",
@@ -20982,7 +21042,7 @@
         "MISSING_OWNER"
       ],
       "source": "import",
-      "stage": "qualifier",
+      "stage": "outreach",
       "fit": 80,
       "qualification": {
         "verdict": "QUALIFIED",
@@ -21008,8 +21068,28 @@
           "at": "2026-12-06T17:56:48.248Z",
           "agent": "qualifier",
           "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        },
+        {
+          "at": "2026-12-07T16:54:08.214Z",
+          "agent": "outreach",
+          "note": "Live Day-0 call dispatched by Outreach Agent via vapi (provider call id 01a2516d-5a0e-7000-a356-4a566657c5e5). Handoff: Qualifier -> Outreach."
+        },
+        {
+          "at": "2026-12-07T16:54:08.214Z",
+          "agent": "outreach",
+          "note": "Outreach step call-day0 (call, day 0) — DISPATCHED via vapi (provider call id 01a2516d-5a0e-7000-a356-4a566657c5e5) [LIVE]."
         }
-      ]
+      ],
+      "outreach": {
+        "startedAt": "2026-12-07T16:54:08.214Z",
+        "status": "IN_SEQUENCE",
+        "steps": {
+          "call-day0": {
+            "logId": "out-17",
+            "status": "DISPATCHED"
+          }
+        }
+      }
     },
     {
       "id": "p1796579808181-436",
@@ -22520,7 +22600,7 @@
         "MISSING_OWNER"
       ],
       "source": "import",
-      "stage": "qualifier",
+      "stage": "outreach",
       "fit": 80,
       "qualification": {
         "verdict": "QUALIFIED",
@@ -22546,8 +22626,28 @@
           "at": "2026-12-06T17:56:48.248Z",
           "agent": "qualifier",
           "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        },
+        {
+          "at": "2026-12-07T16:54:14.590Z",
+          "agent": "outreach",
+          "note": "Live Day-0 call dispatched by Outreach Agent via vapi (provider call id 01a2516d-5e0a-7115-83bc-d40e5b694b83). Handoff: Qualifier -> Outreach."
+        },
+        {
+          "at": "2026-12-07T16:54:14.590Z",
+          "agent": "outreach",
+          "note": "Outreach step call-day0 (call, day 0) — DISPATCHED via vapi (provider call id 01a2516d-5e0a-7115-83bc-d40e5b694b83) [LIVE]."
         }
-      ]
+      ],
+      "outreach": {
+        "startedAt": "2026-12-07T16:54:14.590Z",
+        "status": "IN_SEQUENCE",
+        "steps": {
+          "call-day0": {
+            "logId": "out-22",
+            "status": "DISPATCHED"
+          }
+        }
+      }
     },
     {
       "id": "p1796579808181-494",
@@ -32321,7 +32421,7 @@
         "MISSING_OWNER"
       ],
       "source": "import",
-      "stage": "qualifier",
+      "stage": "outreach",
       "fit": 80,
       "qualification": {
         "verdict": "QUALIFIED",
@@ -32347,8 +32447,28 @@
           "at": "2026-12-06T17:56:48.251Z",
           "agent": "qualifier",
           "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        },
+        {
+          "at": "2026-12-07T16:54:09.487Z",
+          "agent": "outreach",
+          "note": "Live Day-0 call dispatched by Outreach Agent via vapi (provider call id 01a2516d-5ae2-7001-8018-eeda1feb6365). Handoff: Qualifier -> Outreach."
+        },
+        {
+          "at": "2026-12-07T16:54:09.487Z",
+          "agent": "outreach",
+          "note": "Outreach step call-day0 (call, day 0) — DISPATCHED via vapi (provider call id 01a2516d-5ae2-7001-8018-eeda1feb6365) [LIVE]."
         }
-      ]
+      ],
+      "outreach": {
+        "startedAt": "2026-12-07T16:54:09.487Z",
+        "status": "IN_SEQUENCE",
+        "steps": {
+          "call-day0": {
+            "logId": "out-18",
+            "status": "DISPATCHED"
+          }
+        }
+      }
     },
     {
       "id": "p1796579808187-1048",
@@ -35013,7 +35133,7 @@
         "MISSING_OWNER"
       ],
       "source": "import",
-      "stage": "qualifier",
+      "stage": "outreach",
       "fit": 80,
       "qualification": {
         "verdict": "QUALIFIED",
@@ -35039,8 +35159,28 @@
           "at": "2026-12-06T19:53:03.128Z",
           "agent": "qualifier",
           "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        },
+        {
+          "at": "2026-12-07T16:54:18.417Z",
+          "agent": "outreach",
+          "note": "Live Day-0 call dispatched by Outreach Agent via vapi (provider call id 01a2516d-601c-7000-ace6-a2009517b66e). Handoff: Qualifier -> Outreach."
+        },
+        {
+          "at": "2026-12-07T16:54:18.417Z",
+          "agent": "outreach",
+          "note": "Outreach step call-day0 (call, day 0) — DISPATCHED via vapi (provider call id 01a2516d-601c-7000-ace6-a2009517b66e) [LIVE]."
         }
-      ]
+      ],
+      "outreach": {
+        "startedAt": "2026-12-07T16:54:18.417Z",
+        "status": "IN_SEQUENCE",
+        "steps": {
+          "call-day0": {
+            "logId": "out-25",
+            "status": "DISPATCHED"
+          }
+        }
+      }
     },
     {
       "id": "p1796586783072-87",
@@ -41534,7 +41674,7 @@
         "MISSING_OWNER"
       ],
       "source": "import",
-      "stage": "qualifier",
+      "stage": "outreach",
       "fit": 80,
       "qualification": {
         "verdict": "QUALIFIED",
@@ -41560,8 +41700,28 @@
           "at": "2026-12-06T21:38:54.611Z",
           "agent": "qualifier",
           "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        },
+        {
+          "at": "2026-12-07T16:54:12.038Z",
+          "agent": "outreach",
+          "note": "Live Day-0 call dispatched by Outreach Agent via vapi (provider call id 01a2516d-5c99-7445-a00b-6a360910427a). Handoff: Qualifier -> Outreach."
+        },
+        {
+          "at": "2026-12-07T16:54:12.038Z",
+          "agent": "outreach",
+          "note": "Outreach step call-day0 (call, day 0) — DISPATCHED via vapi (provider call id 01a2516d-5c99-7445-a00b-6a360910427a) [LIVE]."
         }
-      ]
+      ],
+      "outreach": {
+        "startedAt": "2026-12-07T16:54:12.038Z",
+        "status": "IN_SEQUENCE",
+        "steps": {
+          "call-day0": {
+            "logId": "out-20",
+            "status": "DISPATCHED"
+          }
+        }
+      }
     },
     {
       "id": "p1796593134562-23",
@@ -42850,7 +43010,7 @@
         "MISSING_OWNER"
       ],
       "source": "import",
-      "stage": "qualifier",
+      "stage": "outreach",
       "fit": 80,
       "qualification": {
         "verdict": "QUALIFIED",
@@ -42876,8 +43036,28 @@
           "at": "2026-12-06T22:12:11.988Z",
           "agent": "qualifier",
           "note": "QUALIFIED by Qualifier — score 80/100, no rule failures. Handoff: Prospector -> Qualifier."
+        },
+        {
+          "at": "2026-12-07T16:54:13.315Z",
+          "agent": "outreach",
+          "note": "Live Day-0 call dispatched by Outreach Agent via vapi (provider call id 01a2516d-5d40-7002-929b-7ae661f9daed). Handoff: Qualifier -> Outreach."
+        },
+        {
+          "at": "2026-12-07T16:54:13.315Z",
+          "agent": "outreach",
+          "note": "Outreach step call-day0 (call, day 0) — DISPATCHED via vapi (provider call id 01a2516d-5d40-7002-929b-7ae661f9daed) [LIVE]."
         }
-      ]
+      ],
+      "outreach": {
+        "startedAt": "2026-12-07T16:54:13.315Z",
+        "status": "IN_SEQUENCE",
+        "steps": {
+          "call-day0": {
+            "logId": "out-21",
+            "status": "DISPATCHED"
+          }
+        }
+      }
     },
     {
       "id": "p1796596152229-3",
@@ -49279,16 +49459,306 @@
             "stepKey": "call-day0"
           }
         }
+      },
+      {
+        "id": "out-17",
+        "at": "2026-12-07T16:54:08.214Z",
+        "date": "2026-12-07",
+        "prospectId": "p1796579808181-435",
+        "company": "Bounds Heating & Air",
+        "stepKey": "call-day0",
+        "stepDay": 0,
+        "channel": "call",
+        "callChannel": "vapi",
+        "templateId": "call-script-v1",
+        "status": "DISPATCHED",
+        "reason": null,
+        "providerCallId": "01a2516d-5a0e-7000-a356-4a566657c5e5",
+        "payload": {
+          "phoneNumberId": "dccb07f3-72a1-44f9-b5fa-d718b4eb76a7",
+          "assistantId": "097f8f3d-9fed-4f10-a97a-e619b8c94550",
+          "customer": {
+            "number": "+13524722761",
+            "name": "Bounds Heating & Air"
+          },
+          "assistantOverrides": {
+            "firstMessage": "Hi, is this the owner with Bounds Heating & Air?"
+          },
+          "metadata": {
+            "prospectId": "p1796579808181-435",
+            "agent": "outreach",
+            "channel": "vapi",
+            "stepKey": "call-day0"
+          }
+        }
+      },
+      {
+        "id": "out-18",
+        "at": "2026-12-07T16:54:09.487Z",
+        "date": "2026-12-07",
+        "prospectId": "p1796579808187-1046",
+        "company": "Sea Coast Air Conditioning & Sheet Metal",
+        "stepKey": "call-day0",
+        "stepDay": 0,
+        "channel": "call",
+        "callChannel": "vapi",
+        "templateId": "call-script-v1",
+        "status": "DISPATCHED",
+        "reason": null,
+        "providerCallId": "01a2516d-5ae2-7001-8018-eeda1feb6365",
+        "payload": {
+          "phoneNumberId": "dccb07f3-72a1-44f9-b5fa-d718b4eb76a7",
+          "assistantId": "097f8f3d-9fed-4f10-a97a-e619b8c94550",
+          "customer": {
+            "number": "+17724662400",
+            "name": "Sea Coast Air Conditioning & Sheet Metal"
+          },
+          "assistantOverrides": {
+            "firstMessage": "Hi, is this the owner with Sea Coast Air Conditioning & Sheet Metal?"
+          },
+          "metadata": {
+            "prospectId": "p1796579808187-1046",
+            "agent": "outreach",
+            "channel": "vapi",
+            "stepKey": "call-day0"
+          }
+        }
+      },
+      {
+        "id": "out-19",
+        "at": "2026-12-07T16:54:10.762Z",
+        "date": "2026-12-07",
+        "prospectId": "p1796579808177-202",
+        "company": "Sun Kool Air Conditioning",
+        "stepKey": "call-day0",
+        "stepDay": 0,
+        "channel": "call",
+        "callChannel": "vapi",
+        "templateId": "call-script-v1",
+        "status": "DISPATCHED",
+        "reason": null,
+        "providerCallId": "01a2516d-5ba6-7aac-b5a4-5c20c0ea72af",
+        "payload": {
+          "phoneNumberId": "dccb07f3-72a1-44f9-b5fa-d718b4eb76a7",
+          "assistantId": "097f8f3d-9fed-4f10-a97a-e619b8c94550",
+          "customer": {
+            "number": "+13523301067",
+            "name": "Sun Kool Air Conditioning"
+          },
+          "assistantOverrides": {
+            "firstMessage": "Hi, is this the owner with Sun Kool Air Conditioning?"
+          },
+          "metadata": {
+            "prospectId": "p1796579808177-202",
+            "agent": "outreach",
+            "channel": "vapi",
+            "stepKey": "call-day0"
+          }
+        }
+      },
+      {
+        "id": "out-20",
+        "at": "2026-12-07T16:54:12.038Z",
+        "date": "2026-12-07",
+        "prospectId": "p1796593134562-22",
+        "company": "T&S Roofing Systems",
+        "stepKey": "call-day0",
+        "stepDay": 0,
+        "channel": "call",
+        "callChannel": "vapi",
+        "templateId": "call-script-v1",
+        "status": "DISPATCHED",
+        "reason": null,
+        "providerCallId": "01a2516d-5c99-7445-a00b-6a360910427a",
+        "payload": {
+          "phoneNumberId": "dccb07f3-72a1-44f9-b5fa-d718b4eb76a7",
+          "assistantId": "097f8f3d-9fed-4f10-a97a-e619b8c94550",
+          "customer": {
+            "number": "+13056767043",
+            "name": "T&S Roofing Systems"
+          },
+          "assistantOverrides": {
+            "firstMessage": "Hi, is this the owner with T&S Roofing Systems?"
+          },
+          "metadata": {
+            "prospectId": "p1796593134562-22",
+            "agent": "outreach",
+            "channel": "vapi",
+            "stepKey": "call-day0"
+          }
+        }
+      },
+      {
+        "id": "out-21",
+        "at": "2026-12-07T16:54:13.315Z",
+        "date": "2026-12-07",
+        "prospectId": "p1796595131921-47",
+        "company": "Sunset Air and Home Services",
+        "stepKey": "call-day0",
+        "stepDay": 0,
+        "channel": "call",
+        "callChannel": "vapi",
+        "templateId": "call-script-v1",
+        "status": "DISPATCHED",
+        "reason": null,
+        "providerCallId": "01a2516d-5d40-7002-929b-7ae661f9daed",
+        "payload": {
+          "phoneNumberId": "dccb07f3-72a1-44f9-b5fa-d718b4eb76a7",
+          "assistantId": "097f8f3d-9fed-4f10-a97a-e619b8c94550",
+          "customer": {
+            "number": "+12396939005",
+            "name": "Sunset Air and Home Services"
+          },
+          "assistantOverrides": {
+            "firstMessage": "Hi, is this the owner with Sunset Air and Home Services?"
+          },
+          "metadata": {
+            "prospectId": "p1796595131921-47",
+            "agent": "outreach",
+            "channel": "vapi",
+            "stepKey": "call-day0"
+          }
+        }
+      },
+      {
+        "id": "out-22",
+        "at": "2026-12-07T16:54:14.590Z",
+        "date": "2026-12-07",
+        "prospectId": "p1796579808181-493",
+        "company": "Ace Unlocks",
+        "stepKey": "call-day0",
+        "stepDay": 0,
+        "channel": "call",
+        "callChannel": "vapi",
+        "templateId": "call-script-v1",
+        "status": "DISPATCHED",
+        "reason": null,
+        "providerCallId": "01a2516d-5e0a-7115-83bc-d40e5b694b83",
+        "payload": {
+          "phoneNumberId": "dccb07f3-72a1-44f9-b5fa-d718b4eb76a7",
+          "assistantId": "097f8f3d-9fed-4f10-a97a-e619b8c94550",
+          "customer": {
+            "number": "+18505057545",
+            "name": "Ace Unlocks"
+          },
+          "assistantOverrides": {
+            "firstMessage": "Hi, is this the owner with Ace Unlocks?"
+          },
+          "metadata": {
+            "prospectId": "p1796579808181-493",
+            "agent": "outreach",
+            "channel": "vapi",
+            "stepKey": "call-day0"
+          }
+        }
+      },
+      {
+        "id": "out-23",
+        "at": "2026-12-07T16:54:15.866Z",
+        "date": "2026-12-07",
+        "prospectId": "p1796544407948-14",
+        "company": "Meares Plumbing and Electrical",
+        "stepKey": "call-day0",
+        "stepDay": 0,
+        "channel": "call",
+        "callChannel": "vapi",
+        "templateId": "call-script-v1",
+        "status": "DISPATCHED",
+        "reason": null,
+        "providerCallId": "01a2516d-5ebd-7000-9a93-65b907188eb7",
+        "payload": {
+          "phoneNumberId": "dccb07f3-72a1-44f9-b5fa-d718b4eb76a7",
+          "assistantId": "097f8f3d-9fed-4f10-a97a-e619b8c94550",
+          "customer": {
+            "number": "+17276050002",
+            "name": "Meares Plumbing and Electrical"
+          },
+          "assistantOverrides": {
+            "firstMessage": "Hi, is this the owner with Meares Plumbing and Electrical?"
+          },
+          "metadata": {
+            "prospectId": "p1796544407948-14",
+            "agent": "outreach",
+            "channel": "vapi",
+            "stepKey": "call-day0"
+          }
+        }
+      },
+      {
+        "id": "out-24",
+        "at": "2026-12-07T16:54:17.141Z",
+        "date": "2026-12-07",
+        "prospectId": "p1796540561278-1",
+        "company": "Arry's Roofing Services",
+        "stepKey": "call-day0",
+        "stepDay": 0,
+        "channel": "call",
+        "callChannel": "vapi",
+        "templateId": "call-script-v1",
+        "status": "DISPATCHED",
+        "reason": null,
+        "providerCallId": "01a2516d-5f6d-7115-83bd-c608e88c3377",
+        "payload": {
+          "phoneNumberId": "dccb07f3-72a1-44f9-b5fa-d718b4eb76a7",
+          "assistantId": "097f8f3d-9fed-4f10-a97a-e619b8c94550",
+          "customer": {
+            "number": "+17279389565",
+            "name": "Arry's Roofing Services"
+          },
+          "assistantOverrides": {
+            "firstMessage": "Hi, is this the owner with Arry's Roofing Services?"
+          },
+          "metadata": {
+            "prospectId": "p1796540561278-1",
+            "agent": "outreach",
+            "channel": "vapi",
+            "stepKey": "call-day0"
+          }
+        }
+      },
+      {
+        "id": "out-25",
+        "at": "2026-12-07T16:54:18.417Z",
+        "date": "2026-12-07",
+        "prospectId": "p1796586783072-85",
+        "company": "Freedom Air and Plumbing",
+        "stepKey": "call-day0",
+        "stepDay": 0,
+        "channel": "call",
+        "callChannel": "vapi",
+        "templateId": "call-script-v1",
+        "status": "DISPATCHED",
+        "reason": null,
+        "providerCallId": "01a2516d-601c-7000-ace6-a2009517b66e",
+        "payload": {
+          "phoneNumberId": "dccb07f3-72a1-44f9-b5fa-d718b4eb76a7",
+          "assistantId": "097f8f3d-9fed-4f10-a97a-e619b8c94550",
+          "customer": {
+            "number": "+13212000907",
+            "name": "Freedom Air and Plumbing"
+          },
+          "assistantOverrides": {
+            "firstMessage": "Hi, is this the owner with Freedom Air and Plumbing?"
+          },
+          "metadata": {
+            "prospectId": "p1796586783072-85",
+            "agent": "outreach",
+            "channel": "vapi",
+            "stepKey": "call-day0"
+          }
+        }
       }
     ],
-    "seq": 16,
+    "seq": 25,
     "channelUsage": {
       "2026-12-07": {
-        "ghlVoice": 16
+        "ghlVoice": 16,
+        "vapi": 9
       }
     },
     "webhookEvents": [],
-    "webhookAttempts": []
+    "webhookAttempts": [],
+    "dispatchErrors": []
   },
   "demo": {
     "responses": [],
