@@ -211,6 +211,13 @@ function ensureOutreachState(state) {
   // event ledger that makes outcome webhooks idempotent on call id.
   if (!state.outreach.channelUsage || typeof state.outreach.channelUsage !== 'object') state.outreach.channelUsage = {};
   if (!Array.isArray(state.outreach.webhookEvents)) state.outreach.webhookEvents = [];
+  // Webhook ATTEMPT ledger (2026-12-07 hardening): every inbound outcome
+  // webhook that reaches recordCallOutcome — accepted or rejected — is
+  // recorded here (bounded, see WEBHOOK_ATTEMPTS_KEPT). Before this, a
+  // rejected webhook (e.g. GHL's first live posts, refused
+  // INVALID_CALL_STATUS) left no trace anywhere: webhookEvents stayed 0
+  // and the outcomes were silently lost.
+  if (!Array.isArray(state.outreach.webhookAttempts)) state.outreach.webhookAttempts = [];
   // Seed any missing default templates (never overwrites an edited one).
   for (const t of DEFAULT_TEMPLATES) {
     if (!state.outreach.templates.some((x) => x.id === t.id)) {
@@ -931,6 +938,24 @@ async function dispatchCall(state, prospect, template, options = {}) {
 //   limit + number-of-channels attempts — it can never chew the
 //   whole board.
 //
+//   LINKAGE AUTO-HEAL (2026-12-07 hardening) — a state.json deploy had
+//   wiped the prospects' ghlContactId stamps, and the next probe run
+//   met NO_GHL_CONTACT_ID on all 1,002 records. The driver now heals
+//   before it dials: if any otherwise-eligible prospect lacks a GHL
+//   contact id, syncGhlContactIds runs ONCE and the outcome is
+//   reported on the result as linkageSync {ran, matched, unmatched}.
+//   If the sync itself errors, the error rides on linkageSync too —
+//   the run's story is the sync failure, not a pile of identical
+//   per-prospect refusals.
+//
+//   BOARD-CHEW GUARD (2026-12-07 hardening) — even with the heal, a
+//   systemic refusal class must never iterate the whole board again:
+//   more than MAX_LINKAGE_REFUSALS_PER_RUN NO_GHL_CONTACT_ID refusals
+//   in one run stops it with stoppedReason GHL_LINKAGE_MISSING, and
+//   any other single refusal class crossing
+//   MAX_SAME_REFUSAL_CLASS_PER_RUN stops it with SYSTEMIC_REFUSAL_STOP
+//   (the class named on result.systemicRefusal).
+//
 //   LIMIT — options.limit caps the number of DISPATCHED calls in the run;
 //   the default is the day's remaining combined channel capacity
 //   (vapi room + ghlVoice room for the dispatch date).
@@ -950,6 +975,11 @@ async function dispatchCall(state, prospect, template, options = {}) {
 // ---------------------------------------------------------------------------
 
 const DISPATCH_STOP_ERRORS = new Set(['LIVE_SENDS_DISABLED', 'OUTSIDE_WORKING_HOURS', 'VAPI_DAILY_CAP_REACHED', 'GHL_DAILY_CAP_REACHED']);
+
+// BOARD-CHEW GUARD thresholds (see the note above): the (threshold+1)th
+// refusal of the class in a single run stops the run.
+const MAX_LINKAGE_REFUSALS_PER_RUN = 3;
+const MAX_SAME_REFUSAL_CLASS_PER_RUN = 25;
 
 // PROVIDER DAILY-LIMIT detection — reads the refusal the vapi adapter
 // already returns; dispatchCall's semantics are not changed. The adapter
@@ -1035,9 +1065,28 @@ async function dispatchCalls(state, options = {}, advanceFn) {
       (prospectReviewCount(b) - prospectReviewCount(a)) ||
       String(a.company || '').localeCompare(String(b.company || '')));
 
-  const result = { date, limit, attempted: 0, dispatched: [], refused: [], exhaustedChannels: [], stoppedReason: null };
+  const result = { date, limit, attempted: 0, dispatched: [], refused: [], exhaustedChannels: [], stoppedReason: null, linkageSync: { ran: false, matched: 0, unmatched: 0 } };
   if (!eligible.length) { result.stoppedReason = 'NO_ELIGIBLE_PROSPECTS'; return result; }
   if (limit <= 0) { result.stoppedReason = 'CHANNEL_CAPS_SPENT'; return result; }
+
+  // LINKAGE AUTO-HEAL — before any dialing: if any otherwise-eligible
+  // prospect lacks a GHL contact id, run the contact sync ONCE (it
+  // stamps by phone match and writes nothing else). The outcome rides
+  // on the result either way; a sync error is surfaced here, in the
+  // open, instead of resurfacing as a boardful of NO_GHL_CONTACT_ID
+  // refusals. The run still proceeds — the vapi lane needs no contact
+  // id — and the board-chew guard below bounds whatever refusals
+  // remain.
+  if (eligible.some((prospect) => !ghlContactIdFor(prospect))) {
+    const sync = await syncGhlContactIds(state);
+    result.linkageSync = sync.error
+      ? { ran: true, error: sync.error, message: sync.message }
+      : { ran: true, matched: sync.matched, unmatched: sync.unmatched };
+  }
+
+  // Board-chew guard counters (see the BOARD-CHEW GUARD note above).
+  let linkageRefusals = 0;
+  const refusalClassCounts = new Map();
 
   // Run-scoped channel exhaustion (see the PROVIDER-LIMIT EXHAUSTION note
   // above): a channel in this set is skipped by pickRunChannel for the
@@ -1092,7 +1141,22 @@ async function dispatchCalls(state, options = {}, advanceFn) {
           continue; // re-route this prospect on the next channel
         }
         result.refused.push({ prospectId: prospect.id, company: prospect.company, channel, error: r.error });
-        if (DISPATCH_STOP_ERRORS.has(r.error)) { result.stoppedReason = r.error; stopRun = true; }
+        if (DISPATCH_STOP_ERRORS.has(r.error)) { result.stoppedReason = r.error; stopRun = true; break; }
+        // BOARD-CHEW GUARD — a systemic refusal class stops the run
+        // instead of iterating the whole board (see the note above).
+        if (r.error === 'NO_GHL_CONTACT_ID') {
+          linkageRefusals += 1;
+          if (linkageRefusals > MAX_LINKAGE_REFUSALS_PER_RUN) { result.stoppedReason = 'GHL_LINKAGE_MISSING'; stopRun = true; break; }
+        } else {
+          const classCount = (refusalClassCounts.get(r.error) || 0) + 1;
+          refusalClassCounts.set(r.error, classCount);
+          if (classCount > MAX_SAME_REFUSAL_CLASS_PER_RUN) {
+            result.stoppedReason = 'SYSTEMIC_REFUSAL_STOP';
+            result.systemicRefusal = { error: r.error, count: classCount };
+            stopRun = true;
+            break;
+          }
+        }
         break; // per-prospect refusal — recorded above; the run moves on
       }
       // dispatchCall already wrote the global DISPATCHED log entry and the
@@ -1243,7 +1307,104 @@ function findProspectForWebhook(state, input) {
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// WEBHOOK SHAPE TOLERANCE + ATTEMPT LEDGER (2026-12-07 hardening).
+// The first live GHL run (2026-12-07) lost EVERY outcome: the workflow's
+// webhook posts reached the platform without a top-level `status` field
+// the handler demanded, each was refused INVALID_CALL_STATUS, and
+// nothing anywhere recorded the refusals — webhookEvents stayed 0 and
+// the day looked like "no outcomes" instead of "outcomes rejected".
+// Two fixes:
+//   1. normalizeWebhookInput accepts the status (and the match/duration
+//      fields) from every shape GHL is known to send: body.status,
+//      body.callStatus, body.phoneCall.callStatus (nested), or any of
+//      those carried inside a custom-data object (customData /
+//      custom_data / data). Top-level fields always win; a container is
+//      only consulted for fields the top level does not carry.
+//   2. recordCallOutcome (the wrapper below) records EVERY attempt —
+//      accepted or rejected — in state.outreach.webhookAttempts
+//      (bounded to the last WEBHOOK_ATTEMPTS_KEPT), and getStatus
+//      exposes the accepted/rejected counts. A rejected webhook is
+//      never invisible again. (The server's 401 auth rejection still
+//      happens before any state is read or written, by design.)
+// ---------------------------------------------------------------------------
+
+const WEBHOOK_ATTEMPTS_KEPT = 100;
+const WEBHOOK_ATTEMPT_BODY_MAX = 500;
+
+// The containers a field may hide in, in consultation order: the body
+// itself, then GHL's custom-data wrappings.
+function webhookContainers(input) {
+  const boxes = [];
+  if (input && typeof input === 'object') {
+    boxes.push(input);
+    for (const key of ['customData', 'custom_data', 'data']) {
+      const v = input[key];
+      if (v && typeof v === 'object' && !Array.isArray(v)) boxes.push(v);
+    }
+  }
+  return boxes;
+}
+
+function firstWebhookValue(input, getter) {
+  for (const box of webhookContainers(input)) {
+    const v = getter(box);
+    if (v != null && String(v).trim() !== '') return v;
+  }
+  return undefined;
+}
+
+// Returns a shallow copy of the posted body with any MISSING field
+// filled from the nested shapes. Fields the top level already carries
+// are never overwritten, so a well-formed post (either provider's
+// documented shape) is processed exactly as before.
+function normalizeWebhookInput(input) {
+  const src = input && typeof input === 'object' ? input : {};
+  const out = { ...src };
+  const fill = (key, getter) => {
+    if (out[key] == null || String(out[key]).trim() === '') {
+      const v = firstWebhookValue(src, getter);
+      if (v !== undefined) out[key] = v;
+    }
+  };
+  fill('status', (b) => (b.status != null ? b.status
+    : b.callStatus != null ? b.callStatus
+    : b.phoneCall ? (b.phoneCall.callStatus != null ? b.phoneCall.callStatus : b.phoneCall.status)
+    : undefined));
+  fill('ghlContactId', (b) => (b.ghlContactId != null ? b.ghlContactId : b.contactId != null ? b.contactId : b.contact_id));
+  fill('phone', (b) => b.phone);
+  fill('prospectId', (b) => (b.prospectId != null ? b.prospectId : b.prospect_id));
+  fill('callId', (b) => (b.callId != null ? b.callId : b.call_id != null ? b.call_id : b.id));
+  fill('durationSec', (b) => (b.durationSec != null ? b.durationSec : b.duration));
+  return out;
+}
+
+function recordWebhookAttempt(state, source, rawInput, result) {
+  const o = ensureOutreachState(state);
+  let body = '';
+  try { body = JSON.stringify(rawInput == null ? null : rawInput) || ''; } catch { body = String(rawInput); }
+  if (body.length > WEBHOOK_ATTEMPT_BODY_MAX) body = `${body.slice(0, WEBHOOK_ATTEMPT_BODY_MAX)}…`;
+  o.webhookAttempts.push({
+    at: new Date().toISOString(),
+    source,
+    accepted: !result.error,
+    reason: result.error || (result.duplicate ? 'DUPLICATE' : null),
+    body,
+  });
+  if (o.webhookAttempts.length > WEBHOOK_ATTEMPTS_KEPT) {
+    o.webhookAttempts.splice(0, o.webhookAttempts.length - WEBHOOK_ATTEMPTS_KEPT);
+  }
+}
+
+// The public entry point (server route + tests): normalize the posted
+// shape, process it, and ledger the attempt whatever the outcome.
 function recordCallOutcome(state, source, input = {}) {
+  const result = processCallOutcome(state, source, normalizeWebhookInput(input));
+  recordWebhookAttempt(state, source, input, result);
+  return result;
+}
+
+function processCallOutcome(state, source, input = {}) {
   const o = ensureOutreachState(state);
   const isGhl = source === 'ghl';
   const durationSec = parseDurationSec(input);
@@ -1574,6 +1735,20 @@ function getStatus(state, dateStr) {
     // unreachable while liveSendsEnabled is false.
     channels: channelsStatus(state, date),
     webhookEvents: o.webhookEvents.length,
+    // Webhook attempt ledger (2026-12-07 hardening): counts over the
+    // retained window (last WEBHOOK_ATTEMPTS_KEPT attempts). A rejected
+    // outcome webhook shows up here the moment it is refused — the
+    // first live day's silent INVALID_CALL_STATUS losses are the reason
+    // this exists. lastRejection names the newest refusal's reason.
+    webhookAttempts: {
+      recorded: o.webhookAttempts.length,
+      accepted: o.webhookAttempts.filter((a) => a.accepted).length,
+      rejected: o.webhookAttempts.filter((a) => !a.accepted).length,
+      lastRejection: (() => {
+        const last = [...o.webhookAttempts].reverse().find((a) => !a.accepted);
+        return last ? { at: last.at, source: last.source, reason: last.reason } : null;
+      })(),
+    },
     // GHL contact linkage (2026-12-06): of the qualified book, how many
     // records carry a GoHighLevel contact id for the ghlVoice channel and
     // how many are still missing one. Counts only — never ids or values.
@@ -1633,6 +1808,9 @@ module.exports = {
   ghlLinkageStatus,
   WEBHOOK_CALL_STATUSES,
   recordCallOutcome,
+  // Webhook shape tolerance + attempt ledger (2026-12-07 hardening).
+  WEBHOOK_ATTEMPTS_KEPT,
+  normalizeWebhookInput,
   parseDurationSec,
   normalizeGhlCallStatus,
   currentCallStepKey,
