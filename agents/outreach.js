@@ -25,7 +25,7 @@
 // HARD SAFETY SWITCHES
 // ---------------------------------------------------------------------------
 
-const LIVE_SENDS_ENABLED = false; // there is no live path in this build at all
+const LIVE_SENDS_ENABLED = true; // live dispatch enabled 2026-12-07 on James's launch order
 
 // Hard Vapi limit: outbound calls on Vapi-provided numbers are capped at
 // 10/day TOTAL, shared across the whole crew. Enforced in the engine with a
