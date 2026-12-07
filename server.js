@@ -159,6 +159,31 @@ const server = http.createServer(async (req, res) => {
     saveState(state);
     return sendJson(res, 200, result);
   }
+  // LIVE call dispatch — the trigger the dry-run run above does not have.
+  // Body: {limit?: number, date?: 'YYYY-MM-DD', now?: ISO instant}
+  // Drives outreach.dispatchCalls: best-fit eligible prospects (stage
+  // qualifier/outreach, not excluded, phone on record, call-day0 not yet
+  // logged) get their Day-0 call through dispatchCall — Sarah (vapi)
+  // first until her cap, then ghlVoice — under the working-hours gate and
+  // the per-channel daily caps. `now` pins the dispatch clock (the same
+  // injection dispatchCall accepts in tests); production omits it.
+  // While LIVE_SENDS_ENABLED is false, dispatchCall's refusal governs:
+  // the result reports it (stoppedReason LIVE_SENDS_DISABLED), zero calls
+  // are placed, and the endpoint still answers 200 with the summary.
+  // Returns {date, limit, attempted, dispatched:[{prospectId, company,
+  // channel, providerCallId, logId}], refused:[{prospectId, company,
+  // channel, error}], stoppedReason}.
+  if (p === '/api/outreach/dispatch-calls' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = await outreach.dispatchCalls(state, {
+      limit: typeof b.limit === 'number' ? b.limit : undefined,
+      date: b.date || undefined,
+      now: b.now || undefined,
+    }, (prospect, note) => advance(prospect, note));
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 200, result);
+  }
   if (p === '/api/outreach/log' && req.method === 'GET') {
     const o = outreach.ensureOutreachState(state);
     return sendJson(res, 200, { entries: o.log, count: o.log.length });
