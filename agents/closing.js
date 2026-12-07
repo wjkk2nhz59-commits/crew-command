@@ -35,16 +35,16 @@ const demo = require('./demo');
 
 // ---------------------------------------------------------------------------
 // PRICING — readable config at the top of the module.
-// The SiteShift line is James's STAMPED ticket (PRINT — his record).
-// The crew bundle line is an UNSTAMPED PROPOSAL from the blueprint §4: it is
-// carried here so the proposal is visible, but it is EXCLUDED from every
-// presented offer unless INCLUDE_UNSTAMPED_PROPOSAL is flipped to true BY
-// HAND in this file (a deliberate, visible act — never a runtime option).
+// ONE price only: James's STAMPED SiteShift ticket (PRINT — his record).
+// The unstamped crew-bundle proposal ($2,499 + $999/mo) was REMOVED from
+// this system entirely at James's order (2026-12-06): it lives only in the
+// blueprint document. If James stamps a crew price, it is added here as a
+// new line by hand — never carried as a dormant proposal.
 // ---------------------------------------------------------------------------
 
 const PRICING = {
   currency: 'USD',
-  includeUnstampedProposal: false, // DO NOT flip without James stamping the crew price
+  includeUnstampedProposal: false,
   lines: [
     {
       id: 'siteshift',
@@ -54,15 +54,6 @@ const PRICING = {
       label: 'PRINT',
       stamp: 'STAMPED — James\'s SiteShift ticket ($1,999 install + $399/mo)',
       presentable: true,
-    },
-    {
-      id: 'crew-bundle',
-      name: 'Crew bundle — SiteShift + full agent crew (setup + first month)',
-      setup: 4498,
-      monthly: 1398,
-      label: 'ESTIMATE',
-      stamp: 'UNSTAMPED_PROPOSAL — blueprint §4 proposal ($2,499 crew setup + $999/mo, NOT stamped by James)',
-      presentable: false, // excluded from presented offers while includeUnstampedProposal is false
     },
   ],
   terms: {
@@ -106,10 +97,10 @@ const OBJECTION_LIBRARY = [
     name: 'Objection answer — price (Closing Agent)',
     triggers: ['too expensive', 'price', 'cost', 'cheaper', 'discount', 'lower'],
     body:
-      'ANSWER (price): "The price is $1,999 to set it up and $399 a month. That is the number — it is not a starting point, and it is the same flat price every company your size pays. ' +
-      'It does not go up, and I am not able to bring it down: this is the final figure, full stop. ' +
-      'What it has to beat is not another quote — it is the calls {{company}} is missing right now, which your own demo priced out on your own numbers. ' +
-      'If the number does not work, say so plainly and I will close the file with no hard feelings and no follow-up calls."',
+      'ANSWER (price): "It\'s nineteen ninety-nine to set it up, and three ninety-nine a month after that. And that\'s the number — it\'s not a starting point, there\'s no haggling built into it, and it\'s the same flat price every company your size pays. ' +
+      'It\'s not going up, and I can\'t bring it down — that\'s the final figure. ' +
+      'And honestly, what it\'s got to beat isn\'t somebody else\'s quote — it\'s the calls {{company}} is missing right now, which your own demo already priced out on your own numbers. ' +
+      'If it doesn\'t work for you, just say so — I\'ll close the file, no hard feelings, no follow-up calls."',
   },
   {
     key: 'think',
@@ -118,9 +109,9 @@ const OBJECTION_LIBRARY = [
     name: 'Objection answer — "need to think about it" (Closing Agent)',
     triggers: ['think about it', 'think it over', 'sleep on it', 'not sure'],
     body:
-      'ANSWER (think about it): "Take the time — the demo stays up, and it is your own numbers on it, so look at those first. ' +
-      'Two things worth knowing while you think: the price is flat and does not change either way, and nothing starts until your ACH posts — thinking time costs you nothing and commits you to nothing. ' +
-      'I will check back once, on the day we agree now. If it is a no then, it is a no — one gracious close and we are done."',
+      'ANSWER (think about it): "Yeah, take your time — really. The demo\'s staying up, and it\'s your own numbers on it, so start there. ' +
+      'Two quick things while you\'re thinking it over: the price is flat, it\'s not changing either way, and nothing starts until your ACH actually posts — so thinking it over costs you nothing and commits you to nothing. ' +
+      'I\'ll check back just the once, on whatever day we agree on right now. And if it\'s a no then, it\'s a no — one gracious close and we\'re done."',
   },
   {
     key: 'send-info',
@@ -129,9 +120,9 @@ const OBJECTION_LIBRARY = [
     name: 'Objection answer — "send me info" (Closing Agent)',
     triggers: ['send me info', 'send information', 'email me', 'send me something'],
     body:
-      'ANSWER (send me info): "The honest answer: the demo IS the info — one minute, built on {{company}}\'s own name and numbers, and you have already seen it. ' +
-      'A brochure would just be our numbers about somebody else\'s business. Everything else is in the agreement itself: the flat price, the terms, and the ACH instructions. ' +
-      'If you want, I will walk the agreement with you line by line right now — that is the real information. If not, I will note it as a not-yet and check back once."',
+      'ANSWER (send me info): "Honestly? The demo kinda is the info — it\'s a minute long, it\'s {{company}}\'s own name and numbers, and you\'ve already seen it. ' +
+      'A brochure would just be our numbers about somebody else\'s business. Everything else lives in the agreement itself — the flat price, the terms, the ACH instructions. ' +
+      'If you want, I\'ll walk the agreement with you line by line right now — that\'s the real info. If not, no problem — I\'ll mark it a not-yet and check back the once."',
   },
   {
     key: 'robot',
@@ -140,9 +131,9 @@ const OBJECTION_LIBRARY = [
     name: 'Objection answer — "are you a robot / AI?" (Closing Agent)',
     triggers: ['robot', 'are you ai', 'are you a computer', 'real person', 'bot'],
     body:
-      'ANSWER (are you AI): "Yes — honestly. I am an AI agent, the Closing Agent in the same crew your demo showed you. ' +
-      'That is the product working as advertised: the crew that would answer {{company}}\'s calls is the crew you have been talking to. ' +
-      'I work from approved answers and a flat price, and I do not improvise — if you ask me something outside what I am approved to answer, I will say so and route it rather than make something up."',
+      'ANSWER (are you AI): "Ha — yeah, I am. I\'m an AI agent, the closing agent in the same crew your demo showed you. ' +
+      'Which, honestly, is kind of the point — the crew that\'d answer {{company}}\'s calls is the crew you\'ve been talking to. ' +
+      'I stick to approved answers and a flat price, and I don\'t make stuff up — if you ask me something I\'m not approved to answer, I\'ll just tell you that and get it routed."',
   },
   {
     key: 'spouse',
@@ -151,9 +142,9 @@ const OBJECTION_LIBRARY = [
     name: 'Objection answer — spouse / partner (Closing Agent)',
     triggers: ['spouse', 'wife', 'husband', 'partner', 'business partner', 'ask my'],
     body:
-      'ANSWER (spouse/partner): "Bring them in — a decision this size should have both names comfortable with it. ' +
-      'The demo is still up and it is {{company}}\'s own numbers, so they can see exactly what you saw. ' +
-      'Let us book one short call with all of us on it and I will walk the agreement line by line. The price is flat and will be the same on that call — there is no expiring offer here."',
+      'ANSWER (spouse/partner): "Oh, definitely bring them in — a decision like this, both of you should be comfortable with it. ' +
+      'The demo\'s still up and it\'s {{company}}\'s own numbers, so they can see exactly what you saw. ' +
+      'Let\'s book one short call with everybody on it and I\'ll walk the agreement line by line. And the price\'ll be the same on that call — flat, no expiring offer or any of that."',
   },
   {
     key: 'timing',
@@ -162,9 +153,9 @@ const OBJECTION_LIBRARY = [
     name: 'Objection answer — timing / not now (Closing Agent)',
     triggers: ['not now', 'bad time', 'busy', 'later', 'next month', 'timing'],
     body:
-      'ANSWER (timing): "Understood — and the structure protects you on timing: nothing starts, and the 48-hour clock does not run, until your ACH is verified posted. ' +
-      'Signing fixes the flat price and your place in line; the work starts when the payment posts, on the schedule we write into the agreement. ' +
-      'If even that is too soon, I will mark it a not-yet with a date you pick, and the Follow-Up Agent checks back once on that date — not before."',
+      'ANSWER (timing): "Totally get it — and the way it\'s set up actually protects you on timing: nothing starts, and the 48-hour clock doesn\'t even run, until your ACH is verified posted. ' +
+      'Signing just locks in the flat price and your spot in line — the work starts when the payment posts, on the schedule we write into the agreement. ' +
+      'And if even that\'s too soon, I\'ll mark it a not-yet with a date you pick, and the Follow-Up Agent checks back once on that date — not a day before."',
   },
 ];
 
@@ -258,7 +249,6 @@ function presentedLines() {
     .map((l) => ({
       id: l.id, name: l.name, setup: l.setup, monthly: l.monthly,
       label: l.label, stamp: l.stamp,
-      dueAtSigning: l.setup + l.monthly, // setup + first month, client-funded before activation
     }));
 }
 
@@ -267,7 +257,6 @@ function buildOffer(prospect) {
   const totals = {
     setup: lines.reduce((s, l) => s + l.setup, 0),
     monthly: lines.reduce((s, l) => s + l.monthly, 0),
-    dueAtSigning: lines.reduce((s, l) => s + l.dueAtSigning, 0),
   };
   return {
     prospectId: prospect.id,
@@ -351,7 +340,7 @@ function presentOffer(state, input = {}) {
   }
   session.offer = buildOffer(prospect);
   transition(state, session, prospect, 'PRESENTED',
-    `Offer presented: flat $${session.offer.totals.setup} setup + $${session.offer.totals.monthly}/mo — $${session.offer.totals.dueAtSigning} due at signing (setup + first month, ACH only). Assignment disclosed up front. No negotiation terms exist in the offer.`);
+    `Offer presented: flat $${session.offer.totals.setup} setup + $${session.offer.totals.monthly}/mo (setup + first month, ACH only). Assignment disclosed up front. No negotiation terms exist in the offer.`);
   return { session, prospect };
 }
 
@@ -460,7 +449,6 @@ function sendAgreement(state, input = {}) {
     price: {
       setup: session.offer.totals.setup,
       monthly: session.offer.totals.monthly,
-      dueAtSigning: session.offer.totals.dueAtSigning,
       currency: session.offer.currency,
       presentation: 'FLAT — the number presented. No discount, counter, or alternate figure exists in this agreement.',
     },
@@ -473,7 +461,7 @@ function sendAgreement(state, input = {}) {
   pc.agreementId = agreement.id;
   pc.agreementAt = agreement.generatedAt;
   transition(state, session, prospect, 'AGREEMENT_SENT',
-    `Agreement package ${agreement.id} generated and logged [DRY-RUN — nothing transmitted]: ${agreement.client.company}, $${agreement.price.dueAtSigning} due at signing by ACH push only; work begins at verified posting; 48-hour clock from posting.`);
+    `Agreement package ${agreement.id} generated and logged [DRY-RUN — nothing transmitted]: ${agreement.client.company}, setup + first month payable by ACH push only; work begins at verified posting; 48-hour clock from posting.`);
   return { session, prospect, agreement };
 }
 
@@ -511,15 +499,14 @@ function recordOutcome(state, input = {}, advanceFn) {
     pc.agreedPrice = {
       setup: session.agreement.price.setup,
       monthly: session.agreement.price.monthly,
-      dueAtSigning: session.agreement.price.dueAtSigning,
       currency: session.agreement.price.currency,
     };
     pc.agreementId = session.agreement.id;
     pc.agreementAt = session.agreement.generatedAt;
     session.outcome = { result: 'WON', at, agreementId: session.agreement.id, agreedPrice: pc.agreedPrice };
-    transition(state, session, prospect, 'WON', `Closed WON. Agreed: $${pc.agreedPrice.setup} setup + $${pc.agreedPrice.monthly}/mo ($${pc.agreedPrice.dueAtSigning} due at signing). Agreement ${pc.agreementId} at ${pc.agreementAt}.`);
+    transition(state, session, prospect, 'WON', `Closed WON. Agreed: $${pc.agreedPrice.setup} setup + $${pc.agreedPrice.monthly}/mo (setup + first month). Agreement ${pc.agreementId} at ${pc.agreementAt}.`);
     if (typeof advanceFn === 'function') {
-      advanceFn(prospect, `WON — Activation Agent takes the record: verify the ACH (setup + first month, $${pc.agreedPrice.dueAtSigning}) is POSTED in Lili — posted deposit only, not a screenshot, not the client's word — then onboard and launch the client crew. Agreement ${pc.agreementId}, agreed price $${pc.agreedPrice.setup} + $${pc.agreedPrice.monthly}/mo, agreement generated ${pc.agreementAt}. Handoff: Closing -> Activation.`);
+      advanceFn(prospect, `WON — Activation Agent takes the record: verify the ACH (setup + first month) is POSTED in Lili — posted deposit only, not a screenshot, not the client's word — then onboard and launch the client crew. Agreement ${pc.agreementId}, agreed price $${pc.agreedPrice.setup} + $${pc.agreedPrice.monthly}/mo, agreement generated ${pc.agreementAt}. Handoff: Closing -> Activation.`);
     }
     return { session, prospect };
   }
