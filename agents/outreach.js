@@ -537,8 +537,9 @@ const callChannels = {
     name: 'Vapi (Sarah\'s stack — crew caller assistant)',
     config: vapiConfig,
     // The real create-call payload: the crew caller assistant + crew number
-    // from the environment, the approved script rendered for THIS prospect,
-    // and the metadata the outcome webhook matches on.
+    // from the environment, the greeting rendered for THIS prospect (the
+    // script itself lives on the assistant in Vapi — see the NO-model note
+    // in buildPayload), and the metadata the outcome webhook matches on.
     // BLANK-OWNER GREETING (2026-12-07 pre-launch fix): renderTemplate's
     // FLAG A fallback substitutes the COMPANY name for {{owner}}, which on
     // this spoken channel would make Sarah open with "Hi, is this
@@ -555,9 +556,17 @@ const callChannels = {
         phoneNumberId: cfg.phoneNumberId,
         assistantId: cfg.assistantId,
         customer: { number: phoneE164(prospect), name: (prospect.owner && String(prospect.owner).trim()) || prospect.company || '' },
+        // NO model override (2026-12-07 Vapi 400 fix): the payload used
+        // to send assistantOverrides.model as { messages: [...] } with NO
+        // provider — Vapi validates model.provider against its allowlist
+        // (openai, anthropic, google, …) and rejected EVERY create-call
+        // with HTTP 400 ("assistantOverrides.model.provider must be one
+        // of the following values: …"). The crew assistant's model —
+        // provider and system prompt alike — is configured on the
+        // assistant itself in Vapi, so the platform overrides only the
+        // first message here and leaves the model alone entirely.
         assistantOverrides: {
           firstMessage: renderTemplate('Hi, is this {{owner}} with {{company}}?', renderProspect),
-          model: { messages: [{ role: 'system', content: renderTemplate(template.body, renderProspect) }] },
         },
         metadata: { prospectId: prospect.id, agent: 'outreach', channel: 'vapi', stepKey: options.stepKey || null },
       };
