@@ -1289,8 +1289,22 @@ async function dispatchCalls(state, options = {}, advanceFn) {
 // that channel instead (see synthesizeGhlCallId). GHL's duration unit is
 // unstated and may render as seconds or an "M:SS" clock string (see
 // parseDurationSec), and its statuses are GHL phone-call vocabulary, not
-// our enum (see normalizeGhlCallStatus). Vapi behavior is unchanged: a
-// real callId is required and the status must already be our enum.
+// our enum (see normalizeGhlCallStatus). For PLATFORM-SHAPED posts Vapi
+// behavior is unchanged: a real callId is required and the status must
+// already be our enum.
+//
+// VAPI REALITIES (found 2026-12-07, end-to-end re-verification): Vapi's
+// REAL end-of-call report is NOT platform-shaped. The assistant's server
+// URL receives { message: { type: 'end-of-call-report', endedReason,
+// call: { id, customer: { number } }, durationSeconds, summary,
+// transcript, ... } } — no top-level status, no top-level callId — so
+// every real report was refused INVALID_CALL_STATUS / CALL_ID_REQUIRED
+// and Sarah's outcomes never landed (the tests only ever posted
+// platform-shaped payloads, which is why this passed green).
+// recordCallOutcome now translates that ONE shape into the platform
+// shape before normalization (see translateVapiEndOfCallReport); every
+// other Vapi message type, and every platform-shaped post, flows
+// through the strict path exactly as before.
 // ---------------------------------------------------------------------------
 
 const WEBHOOK_CALL_STATUSES = ['answered', 'no-answer', 'busy', 'voicemail', 'failed'];
@@ -1497,10 +1511,72 @@ function recordWebhookAttempt(state, source, rawInput, result) {
   }
 }
 
-// The public entry point (server route + tests): normalize the posted
-// shape, process it, and ledger the attempt whatever the outcome.
+// ---------------------------------------------------------------------------
+// VAPI END-OF-CALL-REPORT TRANSLATION (2026-12-07). Vapi's real outcome
+// post wraps everything in a `message` object — type 'end-of-call-report',
+// the outcome carried as an `endedReason` string, the call id and the
+// customer number nested under message.call, the duration as
+// durationSeconds (or durationMs). Translate that shape — and ONLY that
+// shape — into the platform shape the strict path below already speaks:
+//   callId      <- message.call.id
+//   phone       <- message.call.customer.number (when present)
+//   durationSec <- message.durationSeconds (else durationMs / 1000)
+//   summary     <- message.summary (cleaned/stored by the normal path)
+//   status      <- mapVapiEndedReason(message.endedReason)
+//   rawStatus   <- the raw endedReason, preserved on the record exactly
+//                  as the GHL branch preserves its raw status string.
+// A report with no message.call.id translates to a payload with NO
+// callId, so the strict path still refuses it CALL_ID_REQUIRED. Other
+// Vapi message types (status-update, tool-calls, ...) are NOT outcome
+// reports: no translation, the strict path refuses them, and the refusal
+// lands in the attempt ledger like any other bad post.
+// ---------------------------------------------------------------------------
+
+// Vapi endedReason vocabulary -> WEBHOOK_CALL_STATUSES. A call the
+// customer or the assistant ended was a live conversation ('answered');
+// timeouts and unanswered rings are 'no-answer'; anything else —
+// pipeline/provider errors, unknown values, a missing endedReason —
+// degrades to 'failed' with the raw string preserved as rawStatus.
+function mapVapiEndedReason(endedReason) {
+  const s = endedReason == null ? '' : String(endedReason).trim().toLowerCase();
+  if (s === 'customer-ended-call' || s === 'assistant-ended-call') return 'answered';
+  if (s === 'silence-timed-out' || s === 'customer-did-not-answer') return 'no-answer';
+  if (s === 'customer-busy') return 'busy';
+  if (s === 'voicemail') return 'voicemail';
+  return 'failed';
+}
+
+// Returns the platform-shaped translation of a Vapi end-of-call-report
+// post, or null when the post is not that shape (platform-shaped posts
+// and other message types pass through untouched).
+function translateVapiEndOfCallReport(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const msg = input.message;
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return null;
+  if (msg.type !== 'end-of-call-report') return null;
+  const out = {};
+  const call = msg.call && typeof msg.call === 'object' && !Array.isArray(msg.call) ? msg.call : {};
+  if (call.id != null && String(call.id).trim() !== '') out.callId = call.id;
+  const customer = call.customer && typeof call.customer === 'object' && !Array.isArray(call.customer) ? call.customer : {};
+  if (customer.number != null && String(customer.number).trim() !== '') out.phone = customer.number;
+  if (msg.durationSeconds != null) out.durationSec = msg.durationSeconds;
+  else if (msg.durationMs != null) {
+    const ms = Number(msg.durationMs);
+    if (Number.isFinite(ms)) out.durationSec = ms / 1000;
+  }
+  if (msg.summary != null) out.summary = msg.summary;
+  out.status = mapVapiEndedReason(msg.endedReason);
+  if (msg.endedReason != null && String(msg.endedReason).trim() !== '') out.rawStatus = String(msg.endedReason);
+  return out;
+}
+
+// The public entry point (server route + tests): translate a real Vapi
+// end-of-call-report into the platform shape when one arrives, normalize
+// the posted shape, process it, and ledger the attempt — with the RAW
+// posted body — whatever the outcome.
 function recordCallOutcome(state, source, input = {}) {
-  const result = processCallOutcome(state, source, normalizeWebhookInput(input));
+  const translated = source === 'vapi' ? translateVapiEndOfCallReport(input) : null;
+  const result = processCallOutcome(state, source, normalizeWebhookInput(translated || input));
   recordWebhookAttempt(state, source, input, result);
   return result;
 }
@@ -1542,6 +1618,12 @@ function processCallOutcome(state, source, input = {}) {
     if (!WEBHOOK_CALL_STATUSES.includes(status)) {
       return { error: 'INVALID_CALL_STATUS', status: 400, message: `status must be one of: ${WEBHOOK_CALL_STATUSES.join(', ')}.` };
     }
+    // A translated Vapi end-of-call-report carries the provider's raw
+    // endedReason in as rawStatus — preserved on the record below,
+    // exactly as the GHL branch preserves its raw status. A
+    // platform-shaped post carries no rawStatus, so rawStatus stays
+    // null and nothing extra lands on its record.
+    if (input.rawStatus != null && String(input.rawStatus).trim() !== '') rawStatus = String(input.rawStatus);
   }
 
   let callId = input.callId || input.call_id || input.id || null;
@@ -1942,6 +2024,9 @@ module.exports = {
   normalizeWebhookInput,
   parseDurationSec,
   normalizeGhlCallStatus,
+  // Vapi end-of-call-report translation (2026-12-07).
+  mapVapiEndedReason,
+  translateVapiEndOfCallReport,
   currentCallStepKey,
   synthesizeGhlCallId,
 };
