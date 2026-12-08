@@ -1540,9 +1540,10 @@ async function dispatchCalls(state, options = {}, advanceFn) {
 // and Sarah's outcomes never landed (the tests only ever posted
 // platform-shaped payloads, which is why this passed green).
 // recordCallOutcome now translates that ONE shape into the platform
-// shape before normalization (see translateVapiEndOfCallReport); every
-// other Vapi message type, and every platform-shaped post, flows
-// through the strict path exactly as before.
+// shape before normalization (see translateVapiEndOfCallReport). Every
+// other typed Vapi server message is acknowledged and ignored before
+// outcome processing (see vapiNonOutcomeMessageType); typed-less and
+// platform-shaped posts flow through the strict path exactly as before.
 // ---------------------------------------------------------------------------
 
 const WEBHOOK_CALL_STATUSES = ['answered', 'no-answer', 'busy', 'voicemail', 'failed'];
@@ -1765,10 +1766,23 @@ function recordWebhookAttempt(state, source, rawInput, result) {
 //                  as the GHL branch preserves its raw status string.
 // A report with no message.call.id translates to a payload with NO
 // callId, so the strict path still refuses it CALL_ID_REQUIRED. Other
-// Vapi message types (status-update, tool-calls, ...) are NOT outcome
-// reports: no translation, the strict path refuses them, and the refusal
-// lands in the attempt ledger like any other bad post.
+// typed Vapi server messages (speech-update, status-update, ...) are
+// NOT outcome reports: recordCallOutcome acknowledges and ignores them
+// before outcome processing, without adding them to the attempt ledger.
 // ---------------------------------------------------------------------------
+
+// Returns the type of a typed Vapi server message that is not an
+// end-of-call report, or null when the post does not carry such a type.
+// A body with no `message` object, a message with no type, and the
+// end-of-call report itself all return null and keep the strict path.
+function vapiNonOutcomeMessageType(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const msg = input.message;
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return null;
+  if (!Object.prototype.hasOwnProperty.call(msg, 'type') || msg.type == null) return null;
+  if (msg.type === 'end-of-call-report') return null;
+  return msg.type;
+}
 
 // Vapi endedReason vocabulary -> WEBHOOK_CALL_STATUSES. A call the
 // customer or the assistant ended was a live conversation ('answered');
@@ -1808,11 +1822,17 @@ function translateVapiEndOfCallReport(input) {
   return out;
 }
 
-// The public entry point (server route + tests): translate a real Vapi
-// end-of-call-report into the platform shape when one arrives, normalize
-// the posted shape, process it, and ledger the attempt — with the RAW
+// The public entry point (server route + tests): acknowledge and ignore
+// a typed Vapi non-outcome server message without touching the outcome
+// state or attempt ledger; translate a real Vapi end-of-call-report
+// into the platform shape when one arrives; otherwise normalize the
+// posted shape, process it, and ledger the attempt — with the RAW
 // posted body — whatever the outcome.
 function recordCallOutcome(state, source, input = {}) {
+  if (source === 'vapi') {
+    const ignoredType = vapiNonOutcomeMessageType(input);
+    if (ignoredType !== null) return { ignored: true, type: ignoredType };
+  }
   const translated = source === 'vapi' ? translateVapiEndOfCallReport(input) : null;
   const result = processCallOutcome(state, source, normalizeWebhookInput(translated || input));
   recordWebhookAttempt(state, source, input, result);
@@ -2283,6 +2303,7 @@ module.exports = {
   // Vapi end-of-call-report translation (2026-12-07).
   mapVapiEndedReason,
   translateVapiEndOfCallReport,
+  vapiNonOutcomeMessageType,
   currentCallStepKey,
   synthesizeGhlCallId,
 };
