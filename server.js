@@ -260,6 +260,7 @@ const server = http.createServer(async (req, res) => {
     }
     const b = await readBody(req);
     const result = outreach.recordCallOutcome(state, webhookMatch[1], b);
+    if (result.ignored) return sendJson(res, 200, result);
     if (result.error) return sendJson(res, result.status || 400, result);
     saveState(state);
     return sendJson(res, result.duplicate ? 200 : 201, { event: result.event, duplicate: !!result.duplicate, prospect: result.prospect });
