@@ -467,11 +467,14 @@ async function defaultVapiTransport({ method, path, body }) {
   return { status: res.status, json, text };
 }
 
-async function defaultGhlVoiceTransport({ method, path, body }) {
+async function defaultGhlVoiceTransport({ method, path, body, version }) {
   const cfg = ghlVoiceConfig();
   const res = await fetch(cfg.baseUrl + path, {
     method,
-    headers: { Authorization: `Bearer ${cfg.token}`, Version: GHL_API_VERSION_HEADER, Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+    // Most GHL calls use the 2021-07-28 API version; the Voice AI
+    // call-logs API (the outcome poller) requires Version: v3 — the
+    // caller passes version when it needs another one.
+    headers: { Authorization: `Bearer ${cfg.token}`, Version: version || GHL_API_VERSION_HEADER, Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
@@ -531,6 +534,17 @@ function recordDispatchError(state, channel, prospectId, providerError) {
   }
 }
 
+// Vapi rejects customer.name longer than 40 characters (HTTP 400) —
+// "Benjamin Franklin Plumbing of Port St Lucie" (43 chars) zeroed the
+// whole Vapi lane on the 2026-12-08 live run. Truncate at the payload
+// build site; the spoken firstMessage rendering is untouched, and the
+// prospect record keeps the full name.
+const VAPI_CUSTOMER_NAME_MAX = 40;
+function vapiCustomerName(prospect) {
+  const name = (prospect.owner && String(prospect.owner).trim()) || prospect.company || '';
+  return String(name).slice(0, VAPI_CUSTOMER_NAME_MAX);
+}
+
 const callChannels = {
   vapi: {
     id: 'vapi',
@@ -555,7 +569,7 @@ const callChannels = {
       return {
         phoneNumberId: cfg.phoneNumberId,
         assistantId: cfg.assistantId,
-        customer: { number: phoneE164(prospect), name: (prospect.owner && String(prospect.owner).trim()) || prospect.company || '' },
+        customer: { number: phoneE164(prospect), name: vapiCustomerName(prospect) },
         // NO model override (2026-12-07 Vapi 400 fix): the payload used
         // to send assistantOverrides.model as { messages: [...] } with NO
         // provider — Vapi validates model.provider against its allowlist
@@ -615,7 +629,10 @@ const callChannels = {
       const transport = ghlVoiceTransportOverride || defaultGhlVoiceTransport;
       const r = await transport({ method: 'POST', path: payload.path, body: payload.body });
       if (!r || r.status < 200 || r.status >= 300) {
-        return { error: 'GHL_DISPATCH_FAILED', status: 502, message: `GoHighLevel workflow enrollment failed (HTTP ${r ? r.status : 'no response'}): ${(r && r.json && (r.json.message || r.json.error)) || 'no detail returned'}` };
+        // Same raw provider-error capture as the vapi adapter: the
+        // driver classifies auth/rate-limit refusals from this status,
+        // and the ledger needs the provider's own answer either way.
+        return { error: 'GHL_DISPATCH_FAILED', status: 502, message: `GoHighLevel workflow enrollment failed (HTTP ${r ? r.status : 'no response'}): ${(r && r.json && (r.json.message || r.json.error)) || 'no detail returned'}`, providerError: { status: r ? r.status : null, body: trimProviderBody(providerBodyText(r)) } };
       }
       return { providerCallId: (r.json && (r.json.id || r.json.enrollmentId)) || null, raw: r.json };
     },
@@ -850,6 +867,188 @@ function ghlLinkageStatus(state) {
 }
 
 // ---------------------------------------------------------------------------
+// GHL OUTCOME POLLER (2026-12-08) — GoHighLevel's own call records are
+// the outcome source for the ghlVoice lane. WHY: the workflow's webhook
+// step fires 1–2s after the Voice AI step — the Voice AI step's own log
+// message is "Voice AI outbound call initiated" — i.e. the webhook posts
+// at call INITIATION, before the call has run, so no duration, summary
+// or status can exist yet. No platform-side derivation can fix a post
+// that fires before the outcome exists, and recording those premature
+// posts as 'failed' would be wrong. So the poller reads the outcome
+// AFTER the fact from GHL's Voice AI Call Log API (HighLevel docs,
+// marketplace.gohighlevel.com/docs/ghl/voice-ai/get-call-logs):
+//   GET /voice-ai/dashboard/call-logs
+//     ?locationId=...&startDate=<ms>&endDate=<ms>
+//     &page=1&pageSize=50&sortBy=createdAt&sort=descend
+//   Version header: v3. Scope: voice-ai-dashboard.readonly.
+//   Response: { total, page, pageSize, callLogs: [{ id, contactId,
+//   agentId, fromNumber, createdAt, duration (seconds), trialCall,
+//   executedCallActions, summary, transcript, ... }] }.
+// The log carries NO status field — duration is the evidence: a call
+// that lasted connected (completed -> answered); a zero-duration log
+// never connected (no-answer). The GHL summary rides along as the
+// outcome summary. Trial calls are skipped (test calls, not outreach).
+// Outcomes go through the EXISTING recordCallOutcome path, so the
+// webhook idempotency (synthesized GHL call id) applies unchanged —
+// a re-run records nothing twice — and the dispatch log entry's
+// callOutcome stamp is what marks a dispatch as "outcome recorded".
+// The poller is READ-ONLY against GoHighLevel; the only writes are
+// the outcome records on platform prospects.
+// ---------------------------------------------------------------------------
+
+const GHL_CALL_LOGS_VERSION = 'v3';
+const GHL_CALL_LOGS_PAGE_SIZE = 50;
+const GHL_CALL_LOGS_MAX_PAGES = 20;
+
+// The [start, end] Unix-ms window of one ET calendar day. The offset is
+// read off Intl at noon on that day (DST transitions inside the day
+// itself can shift the boundary by an hour — irrelevant for the Dec
+// dates this poller serves, and the client-side createdAt check below
+// is the backstop either way).
+function etDayWindowMs(dateStr) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: WORKING_HOURS.timeZone, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  });
+  const probe = Date.UTC(y, m - 1, d, 12, 0, 0);
+  const parts = {};
+  for (const p of fmt.formatToParts(new Date(probe))) parts[p.type] = p.value;
+  const etAsUtc = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second));
+  const offsetMs = etAsUtc - probe; // negative for ET (UTC-5 in winter)
+  return {
+    startMs: Date.UTC(y, m - 1, d, 0, 0, 0) - offsetMs,
+    endMs: Date.UTC(y, m - 1, d, 23, 59, 59, 999) - offsetMs,
+  };
+}
+
+// Map one GHL Voice AI call log onto the platform outcome shape.
+function ghlCallLogOutcome(log) {
+  const durationSec = typeof log.duration === 'number' && Number.isFinite(log.duration) && log.duration >= 0 ? log.duration : null;
+  const status = (typeof durationSec === 'number' && durationSec > 0) ? 'completed' : 'no-answer';
+  const out = { status, durationSec, at: log.createdAt || undefined };
+  if (typeof log.summary === 'string' && log.summary.trim() !== '') out.summary = log.summary;
+  return out;
+}
+
+// One page of the call-log list for a date window. Returns {logs, total}
+// or {error, status, message, providerError}.
+async function fetchGhlCallLogs(dateStr, transport) {
+  const cfg = ghlVoiceConfig();
+  if (!cfg.configured) {
+    return { error: 'GHL_NOT_CONFIGURED', status: 400, message: `GoHighLevel outcome poll is not configured — missing environment variable(s): ${cfg.missing.join(', ')}. Nothing was read from GoHighLevel and no record was changed.`, missing: cfg.missing };
+  }
+  const { startMs, endMs } = etDayWindowMs(dateStr);
+  const logs = [];
+  let total = null;
+  for (let page = 1; page <= GHL_CALL_LOGS_MAX_PAGES; page++) {
+    const path = `/voice-ai/dashboard/call-logs?locationId=${encodeURIComponent(cfg.locationId)}&startDate=${startMs}&endDate=${endMs}&page=${page}&pageSize=${GHL_CALL_LOGS_PAGE_SIZE}&sortBy=createdAt&sort=descend`;
+    let r;
+    try {
+      r = await transport({ method: 'GET', path, version: GHL_CALL_LOGS_VERSION });
+    } catch (e) {
+      return { error: 'GHL_OUTCOMES_TRANSPORT_ERROR', status: 502, message: `GoHighLevel call-log read failed (transport error on page ${page}): ${e.message}. No record was changed.` };
+    }
+    if (!r || r.status < 200 || r.status >= 300) {
+      return { error: 'GHL_OUTCOMES_FAILED', status: 502, message: `GoHighLevel call-log read failed (HTTP ${r ? r.status : 'no response'} on page ${page}): ${(r && r.json && (r.json.message || r.json.error)) || 'no detail returned'}`, providerError: { status: r ? r.status : null, body: trimProviderBody(providerBodyText(r)) } };
+    }
+    const body = r.json || {};
+    const pageLogs = Array.isArray(body.callLogs) ? body.callLogs : [];
+    logs.push(...pageLogs);
+    if (typeof body.total === 'number') total = body.total;
+    if (pageLogs.length < GHL_CALL_LOGS_PAGE_SIZE || (total != null && logs.length >= total)) break;
+  }
+  return { logs, total: total != null ? total : logs.length };
+}
+
+// Poll GoHighLevel's Voice AI call logs for a date (ET, default today)
+// and record outcomes for ghlVoice dispatches that have none yet.
+// options.date pins the date (YYYY-MM-DD); options.transport injects
+// the GHL transport (tests). Returns a summary; the caller saves state.
+// Idempotent: dispatches whose log entry already carries a callOutcome
+// are counted as alreadyRecorded and never re-recorded, and
+// recordCallOutcome dedupes on the synthesized GHL call id.
+async function pollGhlOutcomes(state, options = {}) {
+  const o = ensureOutreachState(state);
+  const date = options.date || easternDateString(new Date());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return { error: 'GHL_OUTCOMES_BAD_DATE', status: 400, message: `pollGhlOutcomes needs a YYYY-MM-DD date, got '${date}'. Nothing was read or recorded.` };
+  }
+  const dispatched = o.log.filter((e) => e.date === date && e.callChannel === 'ghlVoice' && e.status === 'DISPATCHED');
+  const pending = dispatched.filter((e) => !e.callOutcome);
+  const result = {
+    date, dispatched: dispatched.length, alreadyRecorded: dispatched.length - pending.length,
+    logsRead: 0, recorded: 0, noLog: 0, skipped: 0, errors: 0, results: [],
+  };
+  if (!pending.length) return result;
+
+  const transport = options.transport || ghlVoiceTransportOverride || defaultGhlVoiceTransport;
+  const fetched = await fetchGhlCallLogs(date, transport);
+  if (fetched.error) return { ...result, ...fetched };
+  result.logsRead = fetched.logs.length;
+
+  // Index the day's logs by contact: latest createdAt wins per contact,
+  // trial calls excluded, and only logs whose createdAt falls on the
+  // target ET date count (the API range is the first filter; this is
+  // the backstop against timezone drift at the day's edges).
+  const byContact = new Map();
+  for (const log of fetched.logs) {
+    if (!log || log.trialCall) continue;
+    if (!log.contactId || typeof log.contactId !== 'string') continue;
+    if (!log.createdAt || easternDateString(new Date(log.createdAt)) !== date) continue;
+    const prev = byContact.get(log.contactId);
+    if (!prev || String(log.createdAt) > String(prev.createdAt)) byContact.set(log.contactId, log);
+  }
+
+  for (const entry of pending) {
+    const prospect = state.prospects.find((p) => p.id === entry.prospectId);
+    if (!prospect) {
+      result.skipped += 1;
+      result.results.push({ prospectId: entry.prospectId, company: entry.company || null, result: 'skipped', reason: 'PROSPECT_NOT_FOUND' });
+      continue;
+    }
+    const contactId = ghlContactIdFor(prospect);
+    if (!contactId) {
+      result.skipped += 1;
+      result.results.push({ prospectId: prospect.id, company: prospect.company, contactId: null, result: 'skipped', reason: 'NO_GHL_CONTACT_ID' });
+      continue;
+    }
+    const log = byContact.get(contactId);
+    if (!log) {
+      result.noLog += 1;
+      result.results.push({ prospectId: prospect.id, company: prospect.company, contactId, result: 'no-log', reason: 'NO_CALL_LOG_FOR_DATE' });
+      continue;
+    }
+    const mapped = ghlCallLogOutcome(log);
+    const recorded = recordCallOutcome(state, 'ghl', {
+      ghlContactId: contactId, phone: prospect.phone || undefined,
+      status: mapped.status, durationSec: mapped.durationSec,
+      summary: mapped.summary, at: mapped.at,
+    });
+    if (recorded.error) {
+      result.errors += 1;
+      result.results.push({ prospectId: prospect.id, company: prospect.company, contactId, result: 'error', reason: recorded.error, message: recorded.message || null });
+      continue;
+    }
+    if (recorded.duplicate) {
+      result.alreadyRecorded += 1;
+      result.results.push({ prospectId: prospect.id, company: prospect.company, contactId, result: 'already-recorded', callId: recorded.event && recorded.event.callId });
+      continue;
+    }
+    result.recorded += 1;
+    const item = {
+      prospectId: prospect.id, company: prospect.company, contactId, result: 'recorded',
+      callId: recorded.event && recorded.event.callId, ghlCallId: log.id || null,
+      status: recorded.event && recorded.event.status, durationSec: recorded.event && recorded.event.durationSec,
+    };
+    if (Array.isArray(log.executedCallActions) && log.executedCallActions.some((a) => a && a.type === 'APPOINTMENT_BOOKING')) item.bookingAction = true;
+    result.results.push(item);
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
 // DISPATCH — the single live-call entry point (UNREACHABLE while the gate
 // is false). Order of refusals, in code:
 //   1. Unknown channel -> UNKNOWN_CALL_CHANNEL.
@@ -919,16 +1118,17 @@ async function dispatchCall(state, prospect, template, options = {}) {
     dispatched = await channel.dispatch(payload);
   } catch (e) {
     const failure = { error: 'CHANNEL_TRANSPORT_ERROR', status: 502, message: `Call channel '${channelId}' transport error: ${e.message}. No dispatch was recorded.` };
-    if (channelId === 'vapi') {
-      // The vapi adapter captures its own transport throws; this covers
-      // any other throw on the vapi path so the raw error is never lost.
-      failure.providerError = { status: null, body: trimProviderBody(e && e.message) };
-      recordDispatchError(state, channelId, prospect.id, failure.providerError);
-    }
+    // The vapi adapter captures its own transport throws; this covers
+    // any throw escaping a channel adapter, on either channel, so the
+    // raw error is never lost — and it is ledgered on both channels,
+    // not just vapi (the driver reads dispatchErrors for its
+    // per-prospect-failure record either way).
+    failure.providerError = { status: null, body: trimProviderBody(e && e.message) };
+    recordDispatchError(state, channelId, prospect.id, failure.providerError);
     return failure;
   }
   if (dispatched.error) {
-    if (channelId === 'vapi' && dispatched.providerError) {
+    if (dispatched.providerError) {
       recordDispatchError(state, channelId, prospect.id, dispatched.providerError);
     }
     return { ...dispatched, channel: channelId };
@@ -970,15 +1170,18 @@ async function dispatchCall(state, prospect, template, options = {}) {
 //   ROUTING — per prospect, the channel comes from nextCallChannel:
 //   Sarah (vapi) first until her hard cap is spent, then ghlVoice, then
 //   null. A null channel stops the run (CHANNEL_CAPS_SPENT — or
-//   CHANNEL_DISPATCH_FAILED when a hard channel failure caused the
-//   stop; see HARD-FAILURE EXHAUSTION below). dispatchCall re-checks
+//   CHANNEL_DISPATCH_FAILED when a systemic channel failure caused the
+//   stop; see SYSTEMIC-FAILURE EXHAUSTION below). dispatchCall re-checks
 //   the working-hours gate and the caps itself; a cap/hours refusal —
 //   or LIVE_SENDS_DISABLED — stops the run cleanly with that error as
 //   stoppedReason. PROSPECT-SPECIFIC refusals (NO_GHL_CONTACT_ID,
 //   NO_PHONE, PROSPECT_EXCLUDED) are recorded against that prospect
 //   and the run moves to the next one — one bad record never blocks
-//   the wave. CHANNEL-LEVEL failures are not prospect refusals at
-//   all: they exhaust the channel (below), never the prospect.
+//   the wave. A per-prospect PROVIDER refusal (a 400 the provider
+//   returns for that record — a bad name, a bad number) is the same
+//   shape: the prospect is skipped, the error is ledgered in
+//   dispatchErrors, and the run continues. Only SYSTEMIC failures
+//   exhaust a channel (below), never a single bad record.
 //
 //   PROVIDER-LIMIT EXHAUSTION (2026-12-07) — Vapi's 10/day limit lives on
 //   the PROVIDER side and counts calls placed outside the platform too
@@ -996,24 +1199,26 @@ async function dispatchCall(state, prospect, template, options = {}) {
 //   refusal semantics are unchanged: a direct dispatchCall still refuses
 //   in the open with no silent fallback.
 //
-//   HARD-FAILURE EXHAUSTION (2026-12-07, after the first live run) —
-//   an adapter-level failure that is NOT prospect-specific
-//   (VAPI_DISPATCH_FAILED, CHANNEL_TRANSPORT_ERROR,
-//   CHANNEL_NOT_CONFIGURED — see isChannelHardFailure) means the
-//   CHANNEL is broken (dead API key, unreachable provider, missing
-//   env), not that the prospect is undialable. The first live run
-//   proved the cost of treating it as a per-prospect refusal: Vapi
-//   403'd every attempt, the driver recorded 1,002 refusals, GHL never
-//   fired, and zero calls were placed. So a hard failure exhausts the
-//   channel for the rest of the run — same machinery as the provider
-//   daily-limit refusal — and the SAME prospect is immediately
-//   re-routed to the next channel. If every channel ends up
-//   exhausted/spent after a hard failure, the run stops with
+//   SYSTEMIC-FAILURE EXHAUSTION (2026-12-08, supersedes the 2026-12-07
+//   hard-failure rule) — a failure is SYSTEMIC, and exhausts the
+//   channel for the rest of the run, only when it says the CHANNEL is
+//   broken rather than the prospect: an auth refusal (provider HTTP
+//   401/403), a rate-limit refusal (429), or the provider's own
+//   daily-limit refusal (see isSystemicDispatchFailure). The 2026-12-07
+//   rule treated EVERY adapter failure as channel-level, and the
+//   2026-12-08 live run proved the cost of that: ONE prospect's 400
+//   (customer.name over Vapi's 40-char limit) exhausted the whole Vapi
+//   lane and zero Sarah calls fired. Now a per-prospect provider
+//   refusal skips only that prospect — the run continues on the same
+//   channel — and a channel is exhausted by per-prospect failures
+//   only after THREE CONSECUTIVE ones (MAX_CONSECUTIVE_PER_PROSPECT_
+//   FAILURES), which is the shape a silently dead channel takes. A
+//   systemic failure exhausts the channel immediately and the SAME
+//   prospect is re-routed to the next channel (the call never
+//   started — no log entry, no counter). If every channel ends up
+//   exhausted/spent after a systemic failure, the run stops with
 //   stoppedReason CHANNEL_DISPATCH_FAILED (pure cap stops keep
-//   CHANNEL_CAPS_SPENT). A channel can hard-fail only once before it
-//   is exhausted, so a run on dead channels costs at most
-//   limit + number-of-channels attempts — it can never chew the
-//   whole board.
+//   CHANNEL_CAPS_SPENT).
 //
 //   LINKAGE AUTO-HEAL (2026-12-07 hardening) — a state.json deploy had
 //   wiped the prospects' ghlContactId stamps, and the next probe run
@@ -1072,21 +1277,39 @@ function isProviderDailyLimitRefusal(channelId, result) {
   return haystack.includes('daily-limit') || haystack.includes('outbound-daily-limit');
 }
 
-// CHANNEL HARD-FAILURE detection — adapter-level failures that say
-// the channel itself is broken, as opposed to anything about the
-// prospect: VAPI_DISPATCH_FAILED (the provider refused the create-call
-// outright — e.g. a stored API key the provider 403s on the crew
-// assistant/number), CHANNEL_TRANSPORT_ERROR (the transport threw —
-// provider unreachable), CHANNEL_NOT_CONFIGURED (the channel's env is
-// incomplete). dispatchCalls treats any of these as run-scoped
-// channel exhaustion (see HARD-FAILURE EXHAUSTION above). Deliberately
-// NOT in this set: GHL_DISPATCH_FAILED and the prospect-specific
-// refusals (NO_GHL_CONTACT_ID, NO_PHONE, PROSPECT_EXCLUDED), which
-// keep their record-and-continue semantics.
-const DISPATCH_HARD_FAILURE_ERRORS = new Set(['VAPI_DISPATCH_FAILED', 'CHANNEL_TRANSPORT_ERROR', 'CHANNEL_NOT_CONFIGURED']);
-function isChannelHardFailure(channelId, result) {
-  return !!result && DISPATCH_HARD_FAILURE_ERRORS.has(result.error);
+// SYSTEMIC-FAILURE detection (2026-12-08) — the ONLY failures that
+// exhaust a channel on first sight (see SYSTEMIC-FAILURE EXHAUSTION
+// above): the provider's own daily-limit refusal, or an auth /
+// rate-limit refusal read off the adapter's captured provider HTTP
+// status (401/403 = the provider will not honor the credentials;
+// 429 = rate-limited). Everything else the provider returns — a 400
+// for one bad record, a transport throw, a missing channel env — is
+// a PER-PROSPECT failure: the prospect is skipped and the run
+// continues. GHL failures carry the same providerError shape as
+// vapi failures, so the rule reads identically on both channels.
+// Deliberately NOT systemic: the prospect-specific refusals
+// (NO_GHL_CONTACT_ID, NO_PHONE, PROSPECT_EXCLUDED), which keep
+// their record-and-continue semantics and their own guards.
+function isSystemicDispatchFailure(channelId, result) {
+  if (isProviderDailyLimitRefusal(channelId, result)) return true;
+  const status = result && result.providerError && result.providerError.status != null
+    ? result.providerError.status : null;
+  return status === 401 || status === 403 || status === 429;
 }
+
+// Per-prospect dispatch-attempt failures — the provider (or the
+// transport) refused a call for THIS prospect. These count toward the
+// consecutive-failure exhaustion below; pre-dispatch refusals
+// (NO_GHL_CONTACT_ID, NO_PHONE, PROSPECT_EXCLUDED) do not — they say
+// nothing about the channel's health and keep their own guards.
+const DISPATCH_ATTEMPT_FAILURE_ERRORS = new Set(['VAPI_DISPATCH_FAILED', 'GHL_DISPATCH_FAILED', 'CHANNEL_TRANSPORT_ERROR', 'CHANNEL_NOT_CONFIGURED']);
+function isDispatchAttemptFailure(result) {
+  return !!result && DISPATCH_ATTEMPT_FAILURE_ERRORS.has(result.error);
+}
+// Three dispatch-attempt failures in a row on one channel exhaust it
+// for the rest of the run — a silently dead channel's shape. A
+// success on the channel resets the count.
+const MAX_CONSECUTIVE_PER_PROSPECT_FAILURES = 3;
 
 function prospectScore(prospect) {
   if (prospect.qualification && typeof prospect.qualification.score === 'number') return prospect.qualification.score;
@@ -1170,10 +1393,14 @@ async function dispatchCalls(state, options = {}, advanceFn) {
   // rest of the run, as if its cap were spent. State is never written —
   // the next run retries the channel.
   const exhausted = new Set();
-  // True once any channel has been exhausted by a HARD failure (as
+  // True once any channel has been exhausted by a SYSTEMIC failure (as
   // opposed to a cap or the provider daily-limit): a no-channel stop
   // after that is a dispatch failure, not a cap stop.
   let sawHardFailure = false;
+  // Consecutive per-prospect dispatch-attempt failures per channel
+  // (see SYSTEMIC-FAILURE EXHAUSTION above): three in a row exhaust
+  // the channel; a success on the channel resets its count.
+  const consecutiveFailures = { vapi: 0, ghlVoice: 0 };
   const noChannelReason = () => (sawHardFailure ? 'CHANNEL_DISPATCH_FAILED' : 'CHANNEL_CAPS_SPENT');
   const pickRunChannel = () => {
     const first = nextCallChannel(state, date, now);
@@ -1189,27 +1416,21 @@ async function dispatchCalls(state, options = {}, advanceFn) {
     if (channel === null) { result.stoppedReason = noChannelReason(); break; }
     if (result.dispatched.length >= limit) { result.stoppedReason = limitStopReason(); break; }
     let stopRun = false;
-    // One prospect, possibly two attempts: a provider daily-limit refusal
-    // or a channel hard failure means the call never started (no log
-    // entry, no counter increment), so the SAME prospect is re-routed
-    // to the next channel inside this loop — not skipped, and never
-    // double-dialed.
+    // One prospect, possibly two attempts: a SYSTEMIC failure means
+    // the call never started (no log entry, no counter increment),
+    // so the SAME prospect is re-routed to the next channel inside
+    // this loop — not skipped, and never double-dialed. A
+    // per-prospect failure skips only that prospect (recorded in
+    // refused + dispatchErrors) and the run moves on.
     while (true) {
       result.attempted += 1;
       const r = await dispatchCall(state, prospect, template, { channel, date, now, stepKey: step.key, stepDay: step.day });
       if (r.error) {
-        if (isProviderDailyLimitRefusal(channel, r)) {
-          exhausted.add(channel);
-          result.exhaustedChannels.push({ channel, prospectId: prospect.id, error: r.error, ...(r.providerError ? { providerError: r.providerError } : {}) });
-          channel = pickRunChannel();
-          if (channel === null) { result.stoppedReason = noChannelReason(); stopRun = true; break; }
-          continue; // re-route this prospect on the next channel
-        }
-        if (isChannelHardFailure(channel, r)) {
+        if (isSystemicDispatchFailure(channel, r)) {
           // The CHANNEL is broken, not the prospect: exhaust it for
           // the rest of the run and re-route this same prospect (the
           // call never started — no log entry, no counter) to the
-          // next channel, exactly like the daily-limit path above.
+          // next channel, exactly like the daily-limit path used to.
           exhausted.add(channel);
           sawHardFailure = true;
           result.exhaustedChannels.push({ channel, prospectId: prospect.id, error: r.error, ...(r.providerError ? { providerError: r.providerError } : {}) });
@@ -1234,8 +1455,25 @@ async function dispatchCalls(state, options = {}, advanceFn) {
             break;
           }
         }
+        // CONSECUTIVE-FAILURE EXHAUSTION — three dispatch-attempt
+        // failures in a row on this channel exhaust it for the rest
+        // of the run (a silently dead channel's shape). The prospect
+        // is still only skipped, never re-routed; the run continues
+        // on the other channel, and stops with CHANNEL_DISPATCH_FAILED
+        // only when no channel is left (see pickRunChannel above).
+        if (isDispatchAttemptFailure(r)) {
+          consecutiveFailures[channel] = (consecutiveFailures[channel] || 0) + 1;
+          if (consecutiveFailures[channel] >= MAX_CONSECUTIVE_PER_PROSPECT_FAILURES) {
+            exhausted.add(channel);
+            sawHardFailure = true;
+            result.exhaustedChannels.push({ channel, prospectId: prospect.id, error: r.error, ...(r.providerError ? { providerError: r.providerError } : {}) });
+          }
+        }
         break; // per-prospect refusal — recorded above; the run moves on
       }
+      // A dispatch on this channel succeeded — its consecutive
+      // per-prospect failure count resets.
+      consecutiveFailures[channel] = 0;
       // dispatchCall already wrote the global DISPATCHED log entry and the
       // channel counter. Stamp the per-prospect record (engine parity).
       if (prospect.stage === 'qualifier' && typeof advanceFn === 'function') {
@@ -1606,6 +1844,14 @@ function processCallOutcome(state, source, input = {}) {
       // status map (rawStatus keeps 'completed' on the record). A post
       // with neither still refuses INVALID_CALL_STATUS, exactly as
       // before. GHL only: the Vapi branch below is untouched.
+      // NOTE (2026-12-08): the Dec 8 workflow runs proved the
+      // webhook step fires at call INITIATION ("Voice AI outbound
+      // call initiated"), 1–2s after the Voice AI step — before any
+      // outcome exists. Those premature posts carry no evidence
+      // because there is none yet, and must NOT be recorded as
+      // failed calls. Outcomes come from the GHL outcome poller
+      // (ghl-outcomes), which reads GHL's own call records after
+      // the calls have run.
       if ((typeof durationSec === 'number' && durationSec > 0) || summary !== '') {
         raw = 'completed';
       } else {
@@ -1942,6 +2188,10 @@ function getStatus(state, dateStr) {
     // outcome webhook shows up here the moment it is refused — the
     // first live day's silent INVALID_CALL_STATUS losses are the reason
     // this exists. lastRejection names the newest refusal's reason.
+    // `recent` (2026-12-08) carries the raw bodies of the last 5
+    // attempts — the Dec 8 run's 15 rejected GHL posts could only be
+    // explained by guessing until their bodies were readable here.
+    // Bodies are already capped at 500 chars by the ledger itself.
     webhookAttempts: {
       recorded: o.webhookAttempts.length,
       accepted: o.webhookAttempts.filter((a) => a.accepted).length,
@@ -1950,6 +2200,7 @@ function getStatus(state, dateStr) {
         const last = [...o.webhookAttempts].reverse().find((a) => !a.accepted);
         return last ? { at: last.at, source: last.source, reason: last.reason } : null;
       })(),
+      recent: [...o.webhookAttempts].slice(-5).map((a) => ({ at: a.at, source: a.source, accepted: a.accepted, reason: a.reason, body: a.body })),
     },
     // Dispatch error ledger (2026-12-07): counts over the retained
     // window (last DISPATCH_ERRORS_KEPT failures) plus the most recent
@@ -2001,7 +2252,8 @@ module.exports = {
   dispatchCall,
   dispatchCalls,
   isProviderDailyLimitRefusal,
-  isChannelHardFailure,
+  isSystemicDispatchFailure,
+  isDispatchAttemptFailure,
   // Pre-launch pass (2026-12-07) — working-hours gate + GHL daily cap.
   WORKING_HOURS,
   GHL_DAILY_CAP_DEFAULT,
@@ -2017,6 +2269,10 @@ module.exports = {
   isQualifiedProspect,
   syncGhlContactIds,
   ghlLinkageStatus,
+  // GHL outcome poller (2026-12-08) — reads GHL's Voice AI call logs.
+  etDayWindowMs,
+  ghlCallLogOutcome,
+  pollGhlOutcomes,
   WEBHOOK_CALL_STATUSES,
   recordCallOutcome,
   // Webhook shape tolerance + attempt ledger (2026-12-07 hardening).
