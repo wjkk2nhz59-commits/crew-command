@@ -213,6 +213,22 @@ const server = http.createServer(async (req, res) => {
     saveState(state);
     return sendJson(res, 200, result);
   }
+  // GHL outcome poller — reads GoHighLevel's own Voice AI call logs
+  // for a date and records outcomes for ghlVoice dispatches that have
+  // none yet. The workflow webhook fires at call initiation, before
+  // any outcome exists, so it cannot carry outcomes — this is the
+  // outcome path. Body: {date?} (YYYY-MM-DD, ET; default today).
+  // Same no-auth pattern as the other outreach endpoints; read-only
+  // against GoHighLevel, writes only the outcome records. Returns
+  // {date, dispatched, alreadyRecorded, logsRead, recorded, noLog,
+  // skipped, errors, results}.
+  if (p === '/api/outreach/ghl-outcomes' && req.method === 'POST') {
+    const b = await readBody(req);
+    const result = await outreach.pollGhlOutcomes(state, { date: typeof b.date === 'string' && b.date ? b.date : undefined });
+    if (result.error) return sendJson(res, result.status || 400, result);
+    saveState(state);
+    return sendJson(res, 200, result);
+  }
   if (p === '/api/outreach/optout' && req.method === 'POST') {
     const b = await readBody(req);
     const prospect = state.prospects.find((x) => x.id === (b.id || b.prospectId));
